@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils';
 
 import { BrandLogo } from './BrandLogo';
 import { dashboardPages, type DashboardPage } from './pages';
+import { UserCard } from './UserCard';
 
 interface SidebarProps {
   current: DashboardPage;
@@ -73,6 +74,8 @@ export function Sidebar({ current, onNavigate }: SidebarProps) {
           New dashboard topics will appear here as they are added.
         </p>
       </div>
+
+      <UserCard />
     </div>
   );
 }
