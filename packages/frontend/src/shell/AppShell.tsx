@@ -1,0 +1,89 @@
+import { Menu, X } from 'lucide-react';
+import { useEffect, useState, type ReactNode } from 'react';
+
+import { cn } from '@/lib/utils';
+
+import { Sidebar } from './Sidebar';
+import { ThemeToggle } from './ThemeToggle';
+import { useCurrentPage } from './use-route';
+
+/** App frame: left navigation, top bar and a blank canvas for each page. */
+export function AppShell({ children }: { children?: ReactNode }) {
+  const page = useCurrentPage();
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
+  useEffect(() => {
+    document.title = `${page.title} · Red Barnet Executive Dashboard`;
+  }, [page.title]);
+
+  return (
+    <div className="flex h-full bg-background text-foreground">
+      <aside className="hidden w-64 shrink-0 border-r border-border lg:block">
+        <Sidebar current={page} />
+      </aside>
+
+      <div
+        className={cn('fixed inset-0 z-40 lg:hidden', !drawerOpen && 'hidden')}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Navigation"
+      >
+        <button
+          type="button"
+          aria-label="Close navigation"
+          className="absolute inset-0 bg-black/50"
+          onClick={() => setDrawerOpen(false)}
+        />
+        <aside className="relative h-full w-72 max-w-[85%] border-r border-border shadow-xl">
+          <button
+            type="button"
+            aria-label="Close navigation"
+            onClick={() => setDrawerOpen(false)}
+            className="absolute top-300 right-300 z-10 inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-hover"
+          >
+            <X className="icon-size-300" />
+          </button>
+          <Sidebar current={page} onNavigate={() => setDrawerOpen(false)} />
+        </aside>
+      </div>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="flex h-14 shrink-0 items-center justify-between gap-300 border-b border-border bg-card px-400 lg:px-600">
+          <div className="flex min-w-0 items-center gap-300">
+            <button
+              type="button"
+              aria-label="Open navigation"
+              onClick={() => setDrawerOpen(true)}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border text-muted-foreground hover:bg-hover lg:hidden"
+            >
+              <Menu className="icon-size-300" />
+            </button>
+            <nav aria-label="Breadcrumb" className="truncate text-300 text-muted-foreground">
+              Executive dashboard
+              <span aria-hidden className="mx-200">
+                /
+              </span>
+              <span className="font-bold text-foreground">{page.title}</span>
+            </nav>
+          </div>
+          <ThemeToggle />
+        </header>
+
+        <main className="min-h-0 flex-1 overflow-y-auto px-400 py-600 lg:px-800 lg:py-700">
+          <div className="mx-auto max-w-[1400px]">
+            <h1 className="text-hero-800 leading-hero-800 uppercase">{page.title}</h1>
+            <p className="mt-100 text-400 leading-400 text-muted-foreground">
+              {page.description}
+            </p>
+            <section
+              aria-label={`${page.title} canvas`}
+              className="mt-600 min-h-[480px] rounded-2xl border border-border bg-card"
+            >
+              {children}
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+  );
+}

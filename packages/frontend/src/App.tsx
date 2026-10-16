@@ -5,11 +5,11 @@
 // </copyright>
 //-----------------------------------------------------------------------
 
-import { EmptyStatePreview } from './EmptyStatePreview';
+import { AppShell } from './shell/AppShell';
 
-// Replace this starting view with your app. See README.md for welcome cleanup.
+// The page canvas is intentionally empty; Power BI semantic model visuals come next.
 function App() {
-  return <EmptyStatePreview />;
+  return <AppShell />;
 }
 
 export default App;
