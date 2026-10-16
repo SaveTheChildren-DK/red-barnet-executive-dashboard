@@ -1,0 +1,42 @@
+/* Red Barnet brand tokens (Global Brand Guidelines 2023).
+   Tokens only — no layout. See BRAND_GUIDELINES.md at the repo root. */
+
+/* Fonts are bundled (not loaded from Google) to stay GDPR-compliant. */
+@import '@fontsource/oswald/500.css';
+@import '@fontsource/lato/300.css';
+@import '@fontsource/lato/300-italic.css';
+@import '@fontsource/lato/400.css';
+@import '@fontsource/lato/400-italic.css';
+@import '@fontsource/lato/700.css';
+@import '@fontsource/lato/700-italic.css';
+@import '@fontsource/lato/900.css';
+@import '@fontsource/lato/900-italic.css';
+
+@theme {
+  /* Primary palette — red must dominate */
+  --color-rb-red: #da291c;
+  --color-rb-white: #ffffff;
+  --color-rb-black: #222221;
+
+  /* Digital supplements */
+  --color-rb-biscuit-25: #f3f2ee; /* separate sections of content */
+  --color-rb-dark-grey: #4a4f53; /* icons and copy */
+  --color-rb-light-grey: #999999; /* icons and copy */
+
+  /* Secondary palette — adult audiences (reports, navigation, tables, charts) */
+  --color-rb-biscuit: #d1ccbd;
+  --color-rb-plum: #9a3324;
+  --color-rb-orange: #fc4c02;
+  --color-rb-mustard: #f2a900;
+  --color-rb-teal: #009ca6;
+
+  /* Secondary palette — children's content ONLY */
+  --color-rb-green: #45b383;
+  --color-rb-pink: #f6b0bd;
+  --color-rb-purple: #ae90c3;
+
+  /* Typography */
+  --font-heading: 'Oswald', Arial, sans-serif; /* Medium (500), the standard */
+  --font-body: 'Lato', Arial, sans-serif; /* Regular (400), the standard */
+  --font-sans: 'Lato', Arial, sans-serif;
+}
