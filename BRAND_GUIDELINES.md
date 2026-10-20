@@ -49,7 +49,7 @@ Red is the primary brand color and must dominate. Use hex values below (print: P
 | `rb-dark-grey` | `#4A4F53` | Icons and copy |
 | `rb-light-grey` | `#999999` | Icons and copy (secondary) |
 
-**Secondary — adult audiences** (reports, navigation, tables, charts, infographics; supporting role only)
+**Secondary**: (reports, navigation, tables, charts, infographics; supporting role only)
 
 | Token | Hex |
 | --- | --- |
@@ -58,9 +58,9 @@ Red is the primary brand color and must dominate. Use hex values below (print: P
 | `rb-orange` | `#FC4C02` |
 | `rb-mustard` | `#F2A900` |
 | `rb-teal` | `#009CA6` |
-
-**Secondary — children only**: `rb-green #45B383`, `rb-pink #F6B0BD`, `rb-purple #AE90C3`.
-**Do not use these in the executive dashboard** (adult, internal audience).
+`rb-green #45B383`,
+`rb-pink #F6B0BD`,
+`rb-purple #AE90C3`.
 
 Rules:
 - Red is always dominant; secondary colors only supplement it.
