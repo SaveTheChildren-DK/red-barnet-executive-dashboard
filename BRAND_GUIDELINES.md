@@ -71,12 +71,13 @@ Rules:
 
 | Role | Font | Weight | Notes |
 | --- | --- | --- | --- |
-| Headlines | **Oswald** | Medium (500, standard) | Upper or lower case allowed |
-| Everything else | **Lato** | Regular (400, standard); Light 300, Bold 700, Black 900, plus italics | Subheadings, body, captions, sidebars, chart labels |
+| Headlines | **Oswald** | Medium (500, standard); Regular 400 and Light 300 for secondary headings and large figures | Upper or lower case allowed |
+| Everything else | **Lato** | Regular (400, standard); Light 300, SemiBold 600 (labels, table headers, nav), Bold 700, Black 900, plus italics | Subheadings, body, captions, sidebars, chart labels |
 | Fallback | Arial | — | Only when brand fonts are technically impossible |
 
 - Use `font-heading` for headlines and `font-body` (default sans) for all other text.
-- Fonts are bundled through `@fontsource` packages, not Google's CDN, to comply with GDPR. Do not link to Google Fonts.
+- Fonts are bundled through `@fontsource` packages (Lato SemiBold 600 comes from `lato-font`), not Google's CDN, to comply with GDPR. Do not link to Google Fonts.
+- Numbers use tabular lining figures (`font-variant-numeric: tabular-nums lining-nums`, set globally) so columns and KPIs align.
 
 ## Icons and charts
 

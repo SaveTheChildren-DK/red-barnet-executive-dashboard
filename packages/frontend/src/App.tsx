@@ -6,9 +6,13 @@
 //-----------------------------------------------------------------------
 
 import { AppShell } from './shell/AppShell';
+import { FontSample } from './shell/FontSample';
+import { useHash } from './shell/use-route';
 
 // The page canvas is intentionally empty; Power BI semantic model visuals come next.
 function App() {
+  const hash = useHash();
+  if (hash === '#/font-sample') return <FontSample />;
   return <AppShell />;
 }
 
