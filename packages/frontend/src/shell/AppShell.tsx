@@ -63,7 +63,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
               <span aria-hidden className="mx-200">
                 /
               </span>
-              <span className="font-semibold text-foreground">{page.title}</span>
+              <span className="font-bold text-foreground">{page.title}</span>
             </nav>
           </div>
           <ThemeToggle />
@@ -71,8 +71,8 @@ export function AppShell({ children }: { children?: ReactNode }) {
 
         <main className="min-h-0 flex-1 overflow-y-auto px-400 py-600 lg:px-800 lg:py-700">
           <div className="mx-auto max-w-[1400px]">
-            <h1 className="text-hero-800 leading-hero-800 font-normal tracking-wide uppercase">{page.title}</h1>
-                        <p className="mt-100 text-400 leading-400 font-light text-muted-foreground">
+            <h1 className="text-hero-800 leading-hero-800 font-medium tracking-wide uppercase">{page.title}</h1>
+                        <p className="mt-100 text-400 leading-400 font-normal text-muted-foreground">
               {page.description}
             </p>
             <section

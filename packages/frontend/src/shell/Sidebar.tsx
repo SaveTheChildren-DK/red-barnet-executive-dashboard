@@ -23,17 +23,17 @@ export function Sidebar({ current, onNavigate }: SidebarProps) {
           <LayoutDashboard className="icon-size-300" />
         </span>
         <span className="min-w-0">
-          <span className="block truncate           text-300 leading-300 font-semibold">
+          <span className="block truncate           text-300 leading-300 font-bold">
             Executive dashboard
           </span>
-                    <span className="block truncate text-200 leading-200 font-light text-muted-foreground">
+                    <span className="block truncate text-200 leading-200 font-normal text-muted-foreground">
             Fundraising overview
           </span>
         </span>
       </div>
 
       <nav aria-label="Dashboard pages" className="mt-600 flex-1 overflow-y-auto px-400">
-        <p className="mb-200 px-300 text-200 font-semibold tracking-wider text-muted-foreground uppercase">
+        <p className="mb-200 px-300 text-200 font-normal tracking-wider text-muted-foreground uppercase">
           Fundraising
         </p>
         <ul className="flex flex-col gap-100">
@@ -49,7 +49,7 @@ export function Sidebar({ current, onNavigate }: SidebarProps) {
                   className={cn(
                     'group relative flex items-center gap-300 rounded-lg px-300 py-300 text-300 leading-300 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
                     active
-                      ? 'bg-accent font-semibold text-accent-foreground'
+                      ? 'bg-accent font-bold text-accent-foreground'
                       : 'font-semibold text-muted-foreground hover:bg-hover hover:text-foreground'
                   )}
                 >

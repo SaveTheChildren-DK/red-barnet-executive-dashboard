@@ -190,7 +190,11 @@
   }
 
   th {
-    font-weight: 600;
+    font-weight: 700;
+  }
+
+  td {
+    font-weight: 500;
   }
 }
 
