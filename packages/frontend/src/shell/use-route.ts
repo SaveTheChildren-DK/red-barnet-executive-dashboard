@@ -9,8 +9,12 @@ function subscribe(onChange: () => void) {
 
 const getSnapshot = () => window.location.hash;
 
+export function useHash(): string {
+  return useSyncExternalStore(subscribe, getSnapshot);
+}
+
 /** Hash-based routing keeps deep links working on static hosting. */
 export function useCurrentPage(): DashboardPage {
-  const hash = useSyncExternalStore(subscribe, getSnapshot);
+  const hash = useHash();
   return findPage(hash.replace(/^#\/?/, '')) ?? defaultPage;
 }
