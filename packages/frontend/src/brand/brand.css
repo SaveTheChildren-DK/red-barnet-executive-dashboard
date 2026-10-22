@@ -14,6 +14,11 @@
 @import '@fontsource/lato/900.css';
 @import '@fontsource/lato/900-italic.css';
 
+/* Inter: optional data font for tables and dense data visuals (see BRAND_GUIDELINES.md). */
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+
 /* Lato SemiBold (600) is not in Google's/Fontsource's Lato; it comes from the lato-font package (Lato 2.0). */
 @font-face {
   font-family: 'Lato';
@@ -59,4 +64,6 @@
   --font-heading: 'Oswald', Arial, sans-serif; /* Medium (500), the standard */
   --font-body: 'Lato', Arial, sans-serif; /* Regular (400), the standard */
   --font-sans: 'Lato', Arial, sans-serif;
+  /* Optional: tables and dense data visuals only. Lato stays the default. Use via `font-data`. */
+  --font-data: 'Inter', 'Lato', Arial, sans-serif;
 }

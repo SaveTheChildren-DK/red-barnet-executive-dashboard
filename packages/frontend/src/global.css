@@ -188,6 +188,10 @@
     font-family: var(--font-heading);
     font-weight: 500;
   }
+
+  th {
+    font-weight: 600;
+  }
 }
 
 html,

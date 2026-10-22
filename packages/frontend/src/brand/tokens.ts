@@ -40,6 +40,8 @@ export const chartPalette = [
 export const brandFonts = {
   heading: "'Oswald', Arial, sans-serif",
   body: "'Lato', Arial, sans-serif",
+  /** Optional: tables and dense data visuals only. */
+  data: "'Inter', 'Lato', Arial, sans-serif",
 } as const;
 
 export const brandLogos = {

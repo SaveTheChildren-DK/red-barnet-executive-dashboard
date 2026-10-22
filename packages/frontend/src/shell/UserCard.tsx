@@ -35,7 +35,7 @@ export function UserCard() {
         {initialsOf(name)}
       </span>
       <span className="min-w-0">
-        <span className="block truncate text-300 leading-300 font-bold">{name}</span>
+        <span className="block truncate text-300 leading-300 font-semibold">{name}</span>
         <span className="block truncate text-200 leading-200 text-muted-foreground" title={email}>
           {email}
         </span>

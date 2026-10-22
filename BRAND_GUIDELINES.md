@@ -74,6 +74,9 @@ Rules:
 | Headlines | **Oswald** | Medium (500, standard); Regular 400 and Light 300 for secondary headings and large figures | Upper or lower case allowed |
 | Everything else | **Lato** | Regular (400, standard); Light 300, SemiBold 600 (labels, table headers, nav), Bold 700, Black 900, plus italics | Subheadings, body, captions, sidebars, chart labels |
 | Fallback | Arial | — | Only when brand fonts are technically impossible |
+| Data (optional) | **Inter** (`font-data`) | Regular 400, Medium 500, SemiBold 600 | Tables and dense data visuals only; never for headlines, navigation or body text. Lato remains the default, including in tables unless Inter is chosen. |
+
+Weight usage in the app: Oswald Regular for page titles, Oswald Medium for other headlines, Lato SemiBold (600) for navigation items, labels and table headers (`th` is SemiBold globally), Lato Light (300) for subtitles and large figures.
 
 - Use `font-heading` for headlines and `font-body` (default sans) for all other text.
 - Fonts are bundled through `@fontsource` packages (Lato SemiBold 600 comes from `lato-font`), not Google's CDN, to comply with GDPR. Do not link to Google Fonts.
