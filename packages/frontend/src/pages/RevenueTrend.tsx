@@ -1,7 +1,7 @@
 import { useSemanticModelQuery } from '@/hooks/use-semantic-model-query';
 import { adHocDonorsMonthly, agreementDonationsMonthly, singleDonationsMonthly } from '@/queries';
 
-import { formatNumber } from './format';
+import { formatCompact } from './format';
 import { LoadingVisual } from './LoadingVisual';
 import { MonthlyBarChart, type RevenuePoint } from './MonthlyBarChart';
 
@@ -98,7 +98,7 @@ export function AdHocDonorsTrend() {
       label="Ad-hoc donors"
       query={adHocDonorsMonthly()}
       valueName="Ad-Hoc Donors"
-      formatLabel={formatNumber}
+      formatLabel={formatCompact}
     />
   );
 }

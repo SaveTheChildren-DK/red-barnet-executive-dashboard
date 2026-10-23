@@ -131,7 +131,7 @@ export function DonorsBarChart({ points }: { points: MonthPoint[] }) {
             const fill = isCurrent
               ? 'fill-primary'
               : isCompared
-                ? 'fill-muted-foreground'
+                ? 'fill-rb-biscuit'
                 : 'fill-rb-light-grey';
             return (
               <g key={p.date}>
