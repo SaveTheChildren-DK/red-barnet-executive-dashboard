@@ -49,7 +49,7 @@ Red is the primary brand color and must dominate. Use hex values below (print: P
 | `rb-dark-grey` | `#4A4F53` | Icons and copy |
 | `rb-light-grey` | `#999999` | Icons and copy (secondary) |
 
-**Secondary**: (reports, navigation, tables, charts, infographics; supporting role only)
+**Secondary** (reports, navigation, tables, charts, infographics; supporting role only)
 
 | Token | Hex |
 | --- | --- |
@@ -58,14 +58,14 @@ Red is the primary brand color and must dominate. Use hex values below (print: P
 | `rb-orange` | `#FC4C02` |
 | `rb-mustard` | `#F2A900` |
 | `rb-teal` | `#009CA6` |
-`rb-green #45B383`,
-`rb-pink #F6B0BD`,
-`rb-purple #AE90C3`.
+| `rb-green` | `#45B383` |
+| `rb-pink` | `#F6B0BD` |
+| `rb-purple` | `#AE90C3` |
 
 Rules:
 - Red is always dominant; secondary colors only supplement it.
 - **Never** place large amounts of white text on red backgrounds (poor legibility). Short headings/labels on red are fine.
-- Charts: use `chartPalette` order (red, teal, orange, mustard, plum, biscuit). Check contrast of text on every fill.
+- Charts: use `chartPalette` order (red, teal, orange, mustard, plum, green, purple, pink, biscuit). Check contrast of text on every fill.
 
 ## Typography
 
@@ -76,7 +76,7 @@ Rules:
 | Fallback | Arial | — | Only when brand fonts are technically impossible |
 | Data (optional) | **Inter** (`font-data`) | Regular 400, Medium 500, SemiBold 600 | Tables and dense data visuals only; never for headlines, navigation or body text. Lato remains the default, including in tables unless Inter is chosen. |
 
-Weight usage in the app: Oswald Medium for page titles and headlines; Lato Bold (700) for table headers (`th`, global), the active navigation item and key labels; Lato SemiBold (600) for inactive navigation items; Lato Medium (500) for table cells (`td`, global); Lato Regular (400) for subtitles and secondary text. Avoid Light (300) for small text; reserve it for very large figures.
+Weight usage in the app (bold set): Oswald SemiBold (600) for page titles, Oswald Medium for other headlines; Lato Black (900) for table headers (`th`, global), the active navigation item and key labels; Lato Bold (700) for other navigation; Lato SemiBold (600) for table cells (`td`, global); Lato Medium (500) for subtitles and secondary text. Avoid Light (300) for small text; reserve it for very large figures.
 
 - Use `font-heading` for headlines and `font-body` (default sans) for all other text.
 - Fonts are bundled through `@fontsource` packages (Lato SemiBold 600 comes from `lato-font`), not Google's CDN, to comply with GDPR. Do not link to Google Fonts.
@@ -85,7 +85,7 @@ Weight usage in the app: Oswald Medium for page titles and headlines; Lato Bold 
 ## Icons and charts
 
 - All graphics derive from the brand symbol: friendly, hand-drawn line icons in red (drop, ribbon, cap, tent, cross, pencil, heart, etc.). Prefer stroke icons in `rb-red`.
-- Charts use rounded forms and the adult secondary palette; label values directly where possible, e.g. a red 89 % segment with teal/orange for the rest.
+- Charts use rounded forms and the full secondary palette; label values directly where possible, e.g. a red 89 % segment with teal/orange for the rest.
 - Use biscuit tones for tracks and inactive segments (e.g. progress rings).
 
 ## Optional design elements
@@ -96,5 +96,5 @@ Weight usage in the app: Oswald Medium for page titles and headlines; Lato Bold 
 ## Do / don't checklist
 
 - Do keep red dominant; do use Oswald for headings and Lato for the rest.
-- Don't use children's colors, alter the logo, split the logo, or use Google-hosted fonts.
+- Don't alter, split or recolor the logo, or use Google-hosted fonts.
 - Don't create any new brand colors; derive tints only from the palette above.

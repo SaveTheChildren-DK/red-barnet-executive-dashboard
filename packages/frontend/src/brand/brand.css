@@ -5,6 +5,7 @@
 @import '@fontsource/oswald/300.css';
 @import '@fontsource/oswald/400.css';
 @import '@fontsource/oswald/500.css';
+@import '@fontsource/oswald/600.css';
 @import '@fontsource/lato/300.css';
 @import '@fontsource/lato/300-italic.css';
 @import '@fontsource/lato/400.css';
@@ -64,14 +65,12 @@
   --color-rb-dark-grey: #4a4f53; /* icons and copy */
   --color-rb-light-grey: #999999; /* icons and copy */
 
-  /* Secondary palette — adult audiences (reports, navigation, tables, charts) */
+  /* Secondary palette (reports, navigation, tables, charts) */
   --color-rb-biscuit: #d1ccbd;
   --color-rb-plum: #9a3324;
   --color-rb-orange: #fc4c02;
   --color-rb-mustard: #f2a900;
   --color-rb-teal: #009ca6;
-
-  /* Secondary palette — children's content ONLY */
   --color-rb-green: #45b383;
   --color-rb-pink: #f6b0bd;
   --color-rb-purple: #ae90c3;

@@ -11,29 +11,29 @@ export const brandColors = {
     darkGrey: '#4A4F53',
     lightGrey: '#999999',
   },
-  /** Adult audiences: reports, navigation, tables, charts. */
+  /** Secondary: reports, navigation, tables, charts. */
   secondary: {
     biscuit: '#D1CCBD',
     plum: '#9A3324',
     orange: '#FC4C02',
     mustard: '#F2A900',
     teal: '#009CA6',
-  },
-  /** Children's content only. Never use in an executive dashboard. */
-  children: {
     green: '#45B383',
     pink: '#F6B0BD',
     purple: '#AE90C3',
   },
 } as const;
 
-/** Ordered series colors for charts: red first, then adult secondary colors. */
+/** Ordered series colors for charts: red first, then the secondary colors. */
 export const chartPalette = [
   brandColors.primary.red,
   brandColors.secondary.teal,
   brandColors.secondary.orange,
   brandColors.secondary.mustard,
   brandColors.secondary.plum,
+  brandColors.secondary.green,
+  brandColors.secondary.purple,
+  brandColors.secondary.pink,
   brandColors.secondary.biscuit,
 ] as const;
 

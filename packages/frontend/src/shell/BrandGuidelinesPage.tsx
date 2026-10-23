@@ -22,18 +22,15 @@ const digital: Swatch[] = [
   { name: 'Light grey', token: 'rb-light-grey', hex: brandColors.digital.lightGrey, note: 'Icons and copy' },
 ];
 
-const adults: Swatch[] = [
+const secondary: Swatch[] = [
   { name: 'Biscuit', token: 'rb-biscuit', hex: brandColors.secondary.biscuit, light: true },
   { name: 'Plum', token: 'rb-plum', hex: brandColors.secondary.plum },
   { name: 'Orange', token: 'rb-orange', hex: brandColors.secondary.orange },
   { name: 'Mustard', token: 'rb-mustard', hex: brandColors.secondary.mustard, light: true },
   { name: 'Teal', token: 'rb-teal', hex: brandColors.secondary.teal },
-];
-
-const children: Swatch[] = [
-  { name: 'Green', token: 'rb-green', hex: brandColors.children.green, light: true },
-  { name: 'Pink', token: 'rb-pink', hex: brandColors.children.pink, light: true },
-  { name: 'Purple', token: 'rb-purple', hex: brandColors.children.purple, light: true },
+  { name: 'Green', token: 'rb-green', hex: brandColors.secondary.green, light: true },
+  { name: 'Pink', token: 'rb-pink', hex: brandColors.secondary.pink, light: true },
+  { name: 'Purple', token: 'rb-purple', hex: brandColors.secondary.purple, light: true },
 ];
 
 const logos = [
@@ -121,14 +118,9 @@ export function BrandGuidelinesPage() {
         <SwatchGroup title="Primary" swatches={primary} />
         <SwatchGroup title="Digital supplements" swatches={digital} />
         <SwatchGroup
-          title="Secondary: adult audiences"
-          note="Reports, navigation, tables, charts and infographics. Use as a supporting role."
-          swatches={adults}
-        />
-        <SwatchGroup
-          title="Secondary: children only"
-          note="Only for content aimed at children. Not used in this dashboard."
-          swatches={children}
+          title="Secondary"
+          note="Reports, navigation, tables, charts and infographics. Use in a supporting role."
+          swatches={secondary}
         />
       </Section>
 
@@ -166,8 +158,9 @@ export function BrandGuidelinesPage() {
           <p className="font-data mt-300 text-400 font-medium">Inter: Denmark 12 480 · 4 215 300 · +8,4 %</p>
         </div>
         <p className="mt-400 text-300 text-muted-foreground">
-          Weights in use: Lato Bold for table headers and the active navigation item, SemiBold for
-          other navigation, Medium for table cells, Regular for secondary text. Numbers use tabular
+          Weights in use: Lato Black for table headers, labels and the active navigation item, Bold
+          for other navigation, SemiBold for table cells, Medium for secondary text, Oswald
+          SemiBold for page titles. Numbers use tabular
           figures. Arial is the fallback only when brand fonts are technically impossible. Fonts are
           bundled with the app (no Google-hosted fonts) for GDPR compliance.
         </p>
@@ -178,11 +171,10 @@ export function BrandGuidelinesPage() {
           <ul className="list-disc space-y-100 pl-500 text-300">
             <li>Keep red dominant in every screen.</li>
             <li>Use Oswald for headlines and Lato for everything else.</li>
-            <li>Use the chart color order: red, teal, orange, mustard, plum, biscuit.</li>
+            <li>Use the chart color order: red, teal, orange, mustard, plum, green, purple, pink, biscuit.</li>
             <li>Use the full logo and keep clear space around it.</li>
           </ul>
           <ul className="list-disc space-y-100 pl-500 text-300">
-            <li>Don't use green, pink or purple (children's content only).</li>
             <li>Don't alter, split or recolor the logo.</li>
             <li>Don't put large amounts of white text on red.</li>
             <li>Don't invent new brand colors or link to Google Fonts.</li>
