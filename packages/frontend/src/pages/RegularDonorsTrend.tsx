@@ -61,7 +61,7 @@ export function RegularDonorsTrend() {
         <RangeToggle value={range} onChange={setRange} />
       </div>
 
-      <div className="relative mt-500 min-h-[380px]">
+      <div className="relative mt-500 min-h-[400px]">
         {trend.status === 'loading' && (
           <div
             role="status"
