@@ -53,7 +53,7 @@ export function DonorsLineChart({
       spec={spec}
       data={data}
       theme={theme}
-      configVegaLite={{ axis: { labelFont: brandFonts.data, titleFont: brandFonts.data } }}
+      configVegaLite={{ axis: { labelFont: brandFonts.data, labelFontWeight: 500, titleFont: brandFonts.data } }}
       style={{ height: 400 }}
     />
   );

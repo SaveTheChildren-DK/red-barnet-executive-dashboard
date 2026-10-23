@@ -152,7 +152,7 @@ export function DonorsBarChart({ points }: { points: MonthPoint[] }) {
                     textAnchor="middle"
                     className="fill-foreground"
                     fontSize={12}
-                    fontWeight={isCurrent ? 700 : 600}
+                    fontWeight={500}
                   >
                     {numberFormat.format(p.value)}
                   </text>
@@ -163,7 +163,7 @@ export function DonorsBarChart({ points }: { points: MonthPoint[] }) {
                   textAnchor="middle"
                   className="fill-muted-foreground"
                   fontSize={12}
-                  fontWeight={600}
+                  fontWeight={500}
                 >
                   {monthNames[p.month - 1]}
                 </text>
