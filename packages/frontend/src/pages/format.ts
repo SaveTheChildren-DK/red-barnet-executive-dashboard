@@ -18,3 +18,8 @@ export function formatPercent(value: number): string {
 export function formatCompact(value: number): string {
   return `${(value / 1000).toFixed(1)}k`;
 }
+
+/** Millions as "3,6 mio." for revenue labels. */
+export function formatMillions(value: number): string {
+  return `${(value / 1_000_000).toFixed(1).replace('.', ',')} mio.`;
+}
