@@ -50,4 +50,5 @@ export const brandLogos = {
   /** Red symbol with white wordmark, for dark or red backgrounds. */
   colorNegative: '/brand/logos/red-barnet-horizontal-color-negative.png',
   whiteNegative: '/brand/logos/red-barnet-horizontal-white.png',
+  symbolColor: '/brand/logos/red-barnet-symbol-color.png',
 } as const;

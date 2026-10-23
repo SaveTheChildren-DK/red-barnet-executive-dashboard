@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ChevronDown, LayoutDashboard } from 'lucide-react';
 
+import { brandLogos } from '@/brand/tokens';
 import { cn } from '@/lib/utils';
 
 import { BrandLogo } from './BrandLogo';
@@ -207,8 +208,17 @@ export function Sidebar({ current, onNavigate, collapsed = false, onExpand }: Si
 
   return (
     <div className="flex h-full flex-col overflow-hidden bg-card">
-      <div className={cn('pt-500 pb-300', collapsed ? 'px-300' : 'px-500')}>
-        {!collapsed && <BrandLogo className="-my-300" />}
+      <div className={cn('pt-500 pb-300', collapsed ? 'flex justify-center px-300' : 'px-500')}>
+        {collapsed ? (
+          <img
+            src={brandLogos.symbolColor}
+            alt="Red Barnet"
+            className="h-9 w-9 select-none"
+            draggable={false}
+          />
+        ) : (
+          <BrandLogo className="-my-300" />
+        )}
       </div>
 
       <div
