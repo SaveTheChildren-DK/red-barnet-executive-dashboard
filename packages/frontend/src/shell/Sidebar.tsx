@@ -288,7 +288,7 @@ export function Sidebar({ current, onNavigate, collapsed = false, onExpand }: Si
         </div>
       )}
 
-      {!collapsed && <UserCard />}
+      <UserCard collapsed={collapsed} />
     </div>
   );
 }
