@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { formatNumber, formatPercent } from './format';
+import { formatCompact, formatNumber, formatPercent } from './format';
 import type { MonthPoint } from './use-regular-donors-trend';
 
 const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -71,7 +71,7 @@ function Bracket({ label, delta, x1, x2, y, drop1, drop2, pill = 'center' }: Bra
         height={pillHeight}
         rx={pillHeight / 2}
         stroke="none"
-        className="fill-rb-plum"
+        className="fill-rb-biscuit"
       />
       <text
         x={mid}
@@ -79,9 +79,9 @@ function Bracket({ label, delta, x1, x2, y, drop1, drop2, pill = 'center' }: Bra
         textAnchor="middle"
         dominantBaseline="central"
         stroke="none"
-        className="fill-rb-white"
+        className="fill-rb-black"
         fontSize={13}
-        fontWeight={600}
+        fontWeight={400}
       >
         {text}
       </text>
@@ -154,7 +154,7 @@ export function DonorsBarChart({ points }: { points: MonthPoint[] }) {
                     fontSize={12}
                     fontWeight={500}
                   >
-                    {formatNumber(p.value)}
+                    {isCurrent || isCompared ? formatNumber(p.value) : formatCompact(p.value)}
                   </text>
                 )}
                 <text

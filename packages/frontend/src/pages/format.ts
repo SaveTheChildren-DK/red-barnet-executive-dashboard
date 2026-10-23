@@ -13,3 +13,8 @@ export function formatNumber(value: number): string {
 export function formatPercent(value: number): string {
   return `${percentFormat.format(value)} %`;
 }
+
+/** Thousands as "75.8k" for dense labels. */
+export function formatCompact(value: number): string {
+  return `${(value / 1000).toFixed(1)}k`;
+}
