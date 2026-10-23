@@ -6,9 +6,13 @@
 //-----------------------------------------------------------------------
 
 import { AppShell } from './shell/AppShell';
+import { useHash } from './shell/use-hash';
+import { WeightSample } from './shell/WeightSample';
 
 // The page canvas is intentionally empty; Power BI semantic model visuals come next.
 function App() {
+  const hash = useHash();
+  if (hash === '#/weight-sample') return <WeightSample />;
   return <AppShell />;
 }
 

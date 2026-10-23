@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
 
+import { BrandGuidelinesPage } from './BrandGuidelinesPage';
 import { Sidebar } from './Sidebar';
 import { ThemeToggle } from './ThemeToggle';
 import { useCurrentPage } from './use-route';
@@ -71,16 +72,22 @@ export function AppShell({ children }: { children?: ReactNode }) {
 
         <main className="min-h-0 flex-1 overflow-y-auto px-400 py-600 lg:px-800 lg:py-700">
           <div className="mx-auto max-w-[1400px]">
-            <h1 className="text-hero-800 leading-hero-800 font-medium tracking-wide uppercase">{page.title}</h1>
-                        <p className="mt-100 text-400 leading-400 font-normal text-muted-foreground">
+            <h1 className="text-hero-800 leading-hero-800 font-medium tracking-wide uppercase">
+              {page.title}
+            </h1>
+            <p className="mt-100 text-400 leading-400 font-normal text-muted-foreground">
               {page.description}
             </p>
-            <section
-              aria-label={`${page.title} canvas`}
-              className="mt-600 min-h-[480px] rounded-2xl border border-border bg-card"
-            >
-              {children}
-            </section>
+            {page.slug === 'brand-guidelines' ? (
+              <BrandGuidelinesPage />
+            ) : (
+              <section
+                aria-label={`${page.title} canvas`}
+                className="mt-600 min-h-[480px] rounded-2xl border border-border bg-card"
+              >
+                {children}
+              </section>
+            )}
           </div>
         </main>
       </div>

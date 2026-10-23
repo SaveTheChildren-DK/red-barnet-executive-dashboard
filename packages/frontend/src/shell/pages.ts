@@ -1,4 +1,6 @@
-import { Gift, HandCoins, HeartHandshake, type LucideIcon } from 'lucide-react';
+import { Gift, HandCoins, HeartHandshake, Palette, type LucideIcon } from 'lucide-react';
+
+import { brandGuidelinesViewers } from './access';
 
 export interface DashboardPage {
   /** URL segment, used as `#/<slug>`. */
@@ -6,6 +8,8 @@ export interface DashboardPage {
   title: string;
   description: string;
   icon: LucideIcon;
+  /** When set, only these emails see the page and its navigation entry. */
+  allowedEmails?: readonly string[];
 }
 
 /** Add new executive dashboard topics here; the navigation and routing follow. */
@@ -30,8 +34,19 @@ export const dashboardPages: readonly DashboardPage[] = [
   },
 ];
 
+/** Restricted pages, shown in their own navigation group. */
+export const adminPages: readonly DashboardPage[] = [
+  {
+    slug: 'brand-guidelines',
+    title: 'Brand guidelines',
+    description: 'Logos, colors and fonts used in this app.',
+    icon: Palette,
+    allowedEmails: brandGuidelinesViewers,
+  },
+];
+
 export const defaultPage = dashboardPages[0];
 
 export function findPage(slug: string): DashboardPage | undefined {
-  return dashboardPages.find((page) => page.slug === slug);
+  return [...dashboardPages, ...adminPages].find((page) => page.slug === slug);
 }
