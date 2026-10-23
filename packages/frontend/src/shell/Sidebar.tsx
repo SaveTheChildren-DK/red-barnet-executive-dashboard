@@ -1,9 +1,10 @@
-import { LayoutDashboard } from 'lucide-react';
+import { useState } from 'react';
+import { ChevronDown, LayoutDashboard } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
 
 import { BrandLogo } from './BrandLogo';
-import { adminPages, dashboardPages, type DashboardPage } from './pages';
+import { adminPages, navCategories, type DashboardPage, type NavCategory } from './pages';
 import { UserCard } from './UserCard';
 import { useCanView } from './use-route';
 
@@ -81,6 +82,88 @@ function NavGroup({
   );
 }
 
+function SubLink({
+  page,
+  active,
+  onNavigate,
+}: {
+  page: DashboardPage;
+  active: boolean;
+  onNavigate?: () => void;
+}) {
+  return (
+    <li>
+      <a
+        href={`#/${page.slug}`}
+        onClick={onNavigate}
+        aria-current={active ? 'page' : undefined}
+        className={cn(
+          'relative flex items-center rounded-lg py-200 pr-300 pl-300 text-300 leading-300 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+          active
+            ? 'bg-accent font-black text-accent-foreground'
+            : 'font-bold text-muted-foreground hover:bg-hover hover:text-foreground'
+        )}
+      >
+        {active && (
+          <span
+            aria-hidden
+            className="absolute top-200 bottom-200 -left-300 w-100 rounded-full bg-primary"
+          />
+        )}
+        <span className="truncate">{page.title}</span>
+      </a>
+    </li>
+  );
+}
+
+function CategoryGroup({
+  category,
+  current,
+  onNavigate,
+}: {
+  category: NavCategory;
+  current: DashboardPage;
+  onNavigate?: () => void;
+}) {
+  const containsCurrent = category.pages.some((p) => p.slug === current.slug);
+  const [open, setOpen] = useState(true);
+  const Icon = category.icon;
+  const panelId = `nav-${category.id}`;
+
+  return (
+    <li>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => setOpen((o) => !o)}
+        className={cn(
+          'flex w-full items-center gap-300 rounded-lg px-300 py-300 text-300 leading-300 font-bold transition-colors hover:bg-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+          containsCurrent ? 'text-foreground' : 'text-muted-foreground'
+        )}
+      >
+        <Icon className="icon-size-300 shrink-0" />
+        <span className="flex-1 truncate text-left">{category.title}</span>
+        <ChevronDown
+          className={cn('icon-size-300 shrink-0 transition-transform', !open && '-rotate-90')}
+        />
+      </button>
+      {open && (
+        <ul id={panelId} className="mt-100 ml-500 flex flex-col gap-100 border-l border-border pl-300">
+          {category.pages.map((page) => (
+            <SubLink
+              key={page.slug}
+              page={page}
+              active={page.slug === current.slug}
+              onNavigate={onNavigate}
+            />
+          ))}
+        </ul>
+      )}
+    </li>
+  );
+}
+
 export function Sidebar({ current, onNavigate }: SidebarProps) {
   const showAdmin = useCanView(adminPages[0]);
 
@@ -105,12 +188,19 @@ export function Sidebar({ current, onNavigate }: SidebarProps) {
       </div>
 
       <nav aria-label="Dashboard pages" className="mt-600 flex-1 overflow-y-auto px-400">
-        <NavGroup
-          label="Fundraising"
-          pages={dashboardPages}
-          current={current}
-          onNavigate={onNavigate}
-        />
+        <p className="mb-200 px-300 text-200 font-medium tracking-wider text-muted-foreground uppercase">
+          Fundraising
+        </p>
+        <ul className="flex flex-col gap-100">
+          {navCategories.map((category) => (
+            <CategoryGroup
+              key={category.id}
+              category={category}
+              current={current}
+              onNavigate={onNavigate}
+            />
+          ))}
+        </ul>
         {showAdmin && (
           <div className="mt-600">
             <NavGroup

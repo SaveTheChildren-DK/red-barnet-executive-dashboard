@@ -1,4 +1,13 @@
-import { Gift, HandCoins, HeartHandshake, Palette, type LucideIcon } from 'lucide-react';
+import {
+  FileSignature,
+  Gift,
+  HandCoins,
+  HeartHandshake,
+  Palette,
+  Receipt,
+  Users,
+  type LucideIcon,
+} from 'lucide-react';
 
 import { brandGuidelinesViewers } from './access';
 
@@ -12,27 +21,60 @@ export interface DashboardPage {
   allowedEmails?: readonly string[];
 }
 
-/** Add new executive dashboard topics here; the navigation and routing follow. */
-export const dashboardPages: readonly DashboardPage[] = [
+export interface NavCategory {
+  id: string;
+  title: string;
+  icon: LucideIcon;
+  pages: readonly DashboardPage[];
+}
+
+/** Add new executive dashboard categories and subpages here; the navigation and routing follow. */
+export const navCategories: readonly NavCategory[] = [
   {
-    slug: 'regular-donors',
-    title: 'Regular donors',
-    description: 'Monthly and recurring supporters.',
-    icon: HeartHandshake,
+    id: 'donors',
+    title: 'Donors',
+    icon: Users,
+    pages: [
+      {
+        slug: 'regular-donors',
+        title: 'Regular donors',
+        description: 'Monthly and recurring supporters.',
+        icon: HeartHandshake,
+      },
+      {
+        slug: 'ad-hoc-donors',
+        title: 'Ad-hoc donors',
+        description: 'One-off and occasional supporters.',
+        icon: Gift,
+      },
+    ],
   },
   {
-    slug: 'donations',
+    id: 'donations',
     title: 'Donations',
-    description: 'Giving across all channels.',
     icon: HandCoins,
-  },
-  {
-    slug: 'ad-hoc-donors',
-    title: 'Ad-hoc donors',
-    description: 'One-off and occasional supporters.',
-    icon: Gift,
+    pages: [
+      {
+        slug: 'single-donations',
+        title: 'Single donations',
+        description: 'One-time gifts across all channels.',
+        icon: Receipt,
+      },
+      {
+        slug: 'agreement-donations',
+        title: 'Agreement donations',
+        description: 'Donations from recurring agreements.',
+        icon: FileSignature,
+      },
+    ],
   },
 ];
+
+export const dashboardPages: readonly DashboardPage[] = navCategories.flatMap((c) => c.pages);
+
+export function findCategory(slug: string): NavCategory | undefined {
+  return navCategories.find((c) => c.pages.some((p) => p.slug === slug));
+}
 
 /** Restricted pages, shown in their own navigation group. */
 export const adminPages: readonly DashboardPage[] = [
