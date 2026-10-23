@@ -1,4 +1,5 @@
 import {
+  BarChart3,
   FileSignature,
   Gift,
   HandCoins,
@@ -83,6 +84,13 @@ export const adminPages: readonly DashboardPage[] = [
     title: 'Brand guidelines',
     description: 'Logos, colors and fonts used in this app.',
     icon: Palette,
+    allowedEmails: brandGuidelinesViewers,
+  },
+  {
+    slug: 'data-visualisation-guidelines',
+    title: 'Data visualisation guidelines',
+    description: 'Rules for charts, numbers and labels.',
+    icon: BarChart3,
     allowedEmails: brandGuidelinesViewers,
   },
 ];

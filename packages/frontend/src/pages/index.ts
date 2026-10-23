@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react';
 
+import { DataVisualisationGuidelines } from './DataVisualisationGuidelines';
 import { RegularDonorsTrend } from './RegularDonorsTrend';
 import { AdHocDonorsTrend, AgreementDonationsTrend, SingleDonationsTrend } from './RevenueTrend';
 
@@ -9,4 +10,5 @@ export const pageContent: Record<string, ComponentType> = {
   'ad-hoc-donors': AdHocDonorsTrend,
   'single-donations': SingleDonationsTrend,
   'agreement-donations': AgreementDonationsTrend,
+  'data-visualisation-guidelines': DataVisualisationGuidelines,
 };
