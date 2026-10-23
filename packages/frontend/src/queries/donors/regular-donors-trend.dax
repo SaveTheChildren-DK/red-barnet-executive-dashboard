@@ -1,0 +1,13 @@
+EVALUATE
+SUMMARIZECOLUMNS(
+    'Date'[Year],
+    'Date'[Month],
+    'Date'[MonthShortName],
+    FILTER(
+        ALL('Date'[CurrentMonthOffset]),
+        'Date'[CurrentMonthOffset] <= 0 && 'Date'[CurrentMonthOffset] >= -__MONTHS_BACK__
+    ),
+    "Regular Donors", [Regular Donors],
+    "Active Agreements", [Active Agreements]
+)
+ORDER BY 'Date'[Year], 'Date'[Month]

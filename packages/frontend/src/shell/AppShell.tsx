@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
 
+import { pageContent } from '../pages';
 import { BrandGuidelinesPage } from './BrandGuidelinesPage';
 import { Sidebar } from './Sidebar';
 import { ThemeToggle } from './ThemeToggle';
@@ -11,6 +12,7 @@ import { useCurrentPage } from './use-route';
 /** App frame: left navigation, top bar and a blank canvas for each page. */
 export function AppShell({ children }: { children?: ReactNode }) {
   const page = useCurrentPage();
+  const Content = pageContent[page.slug];
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   useEffect(() => {
@@ -83,9 +85,9 @@ export function AppShell({ children }: { children?: ReactNode }) {
             ) : (
               <section
                 aria-label={`${page.title} canvas`}
-                className="mt-600 min-h-[480px] rounded-2xl border border-border bg-card"
+                className="mt-600 min-h-[480px] rounded-2xl border border-border bg-card p-500"
               >
-                {children}
+                {Content ? <Content /> : children}
               </section>
             )}
           </div>

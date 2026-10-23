@@ -1,0 +1,11 @@
+EVALUATE
+SUMMARIZECOLUMNS(
+    'Date'[Year],
+    'Date'[Month],
+    FILTER(
+        ALL('Date'[CurrentMonthOffset]),
+        'Date'[CurrentMonthOffset] <= 0 && 'Date'[CurrentMonthOffset] >= -12
+    ),
+    "Ad-Hoc Donors", [Ad-Hoc Donors]
+)
+ORDER BY 'Date'[Year], 'Date'[Month]

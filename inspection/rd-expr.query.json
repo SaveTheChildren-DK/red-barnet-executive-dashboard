@@ -1,0 +1,1 @@
+{ "query": "EVALUATE SELECTCOLUMNS(FILTER(INFO.VIEW.MEASURES(), [Name] = \"Regular Donors\" || [Name] = \"Regular Donors (Base)\" || [Name] = \"Regular Donors (New)\"), \"Name\", [Name], \"Expr\", [Expression])" }
