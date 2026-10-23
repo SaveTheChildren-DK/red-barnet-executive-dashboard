@@ -11,16 +11,21 @@ import { useCanView } from './use-route';
 interface SidebarProps {
   current: DashboardPage;
   onNavigate?: () => void;
+  /** Icon-only rail on desktop. */
+  collapsed?: boolean;
+  onExpand?: () => void;
 }
 
 function NavLink({
   page,
   active,
   onNavigate,
+  collapsed,
 }: {
   page: DashboardPage;
   active: boolean;
   onNavigate?: () => void;
+  collapsed?: boolean;
 }) {
   const visible = useCanView(page);
   if (!visible) return null;
@@ -32,8 +37,10 @@ function NavLink({
         href={`#/${page.slug}`}
         onClick={onNavigate}
         aria-current={active ? 'page' : undefined}
+        title={collapsed ? page.title : undefined}
         className={cn(
           'group relative flex items-center gap-300 rounded-lg px-300 py-300 text-300 leading-300 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+          collapsed && 'justify-center',
           active
             ? 'bg-accent font-black text-accent-foreground'
             : 'font-bold text-muted-foreground hover:bg-hover hover:text-foreground'
@@ -46,7 +53,7 @@ function NavLink({
           />
         )}
         <Icon className="icon-size-300 shrink-0" />
-        <span className="truncate">{page.title}</span>
+        <span className={cn('truncate', collapsed && 'sr-only')}>{page.title}</span>
       </a>
     </li>
   );
@@ -57,15 +64,22 @@ function NavGroup({
   pages,
   current,
   onNavigate,
+  collapsed,
 }: {
   label: string;
   pages: readonly DashboardPage[];
   current: DashboardPage;
   onNavigate?: () => void;
+  collapsed?: boolean;
 }) {
   return (
     <>
-      <p className="mb-200 px-300 text-200 font-medium tracking-wider text-muted-foreground uppercase">
+      <p
+        className={cn(
+          'mb-200 px-300 text-200 font-medium tracking-wider text-muted-foreground uppercase',
+          collapsed && 'sr-only'
+        )}
+      >
         {label}
       </p>
       <ul className="flex flex-col gap-100">
@@ -75,6 +89,7 @@ function NavGroup({
             page={page}
             active={page.slug === current.slug}
             onNavigate={onNavigate}
+            collapsed={collapsed}
           />
         ))}
       </ul>
@@ -120,15 +135,38 @@ function CategoryGroup({
   category,
   current,
   onNavigate,
+  collapsed,
+  onExpand,
 }: {
   category: NavCategory;
   current: DashboardPage;
   onNavigate?: () => void;
+  collapsed?: boolean;
+  onExpand?: () => void;
 }) {
   const containsCurrent = category.pages.some((p) => p.slug === current.slug);
   const [open, setOpen] = useState(true);
   const Icon = category.icon;
   const panelId = `nav-${category.id}`;
+
+  if (collapsed) {
+    return (
+      <li>
+        <button
+          type="button"
+          title={category.title}
+          aria-label={category.title}
+          onClick={onExpand}
+          className={cn(
+            'flex w-full items-center justify-center rounded-lg px-300 py-300 transition-colors hover:bg-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+            containsCurrent ? 'text-foreground' : 'text-muted-foreground'
+          )}
+        >
+          <Icon className="icon-size-300 shrink-0" />
+        </button>
+      </li>
+    );
+  }
 
   return (
     <li>
@@ -164,31 +202,46 @@ function CategoryGroup({
   );
 }
 
-export function Sidebar({ current, onNavigate }: SidebarProps) {
+export function Sidebar({ current, onNavigate, collapsed = false, onExpand }: SidebarProps) {
   const showAdmin = useCanView(adminPages[0]);
 
   return (
-    <div className="flex h-full flex-col bg-card">
-      <div className="px-500 pt-500 pb-300">
-        <BrandLogo className="-my-300" />
+    <div className="flex h-full flex-col overflow-hidden bg-card">
+      <div className={cn('pt-500 pb-300', collapsed ? 'px-300' : 'px-500')}>
+        {!collapsed && <BrandLogo className="-my-300" />}
       </div>
 
-      <div className="mx-400 mt-300 flex items-center gap-300 rounded-xl border border-border px-300 py-300">
+      <div
+        className={cn(
+          'mt-300 flex items-center gap-300 rounded-xl border border-border py-300',
+          collapsed ? 'mx-300 justify-center px-200' : 'mx-400 px-300'
+        )}
+      >
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent text-accent-foreground">
           <LayoutDashboard className="icon-size-300" />
         </span>
-        <span className="min-w-0">
-          <span className="block truncate text-300 leading-300 font-black">
-            Executive dashboard
+        {!collapsed && (
+          <span className="min-w-0">
+            <span className="block truncate text-300 leading-300 font-black">
+              Executive dashboard
+            </span>
+            <span className="block truncate text-200 leading-200 font-medium text-muted-foreground">
+              Fundraising overview
+            </span>
           </span>
-          <span className="block truncate text-200 leading-200 font-medium text-muted-foreground">
-            Fundraising overview
-          </span>
-        </span>
+        )}
       </div>
 
-      <nav aria-label="Dashboard pages" className="mt-600 flex-1 overflow-y-auto px-400">
-        <p className="mb-200 px-300 text-200 font-medium tracking-wider text-muted-foreground uppercase">
+      <nav
+        aria-label="Dashboard pages"
+        className={cn('mt-600 flex-1 overflow-y-auto', collapsed ? 'px-300' : 'px-400')}
+      >
+        <p
+          className={cn(
+            'mb-200 px-300 text-200 font-medium tracking-wider text-muted-foreground uppercase',
+            collapsed && 'sr-only'
+          )}
+        >
           Fundraising
         </p>
         <ul className="flex flex-col gap-100">
@@ -198,6 +251,8 @@ export function Sidebar({ current, onNavigate }: SidebarProps) {
               category={category}
               current={current}
               onNavigate={onNavigate}
+              collapsed={collapsed}
+              onExpand={onExpand}
             />
           ))}
         </ul>
@@ -208,19 +263,22 @@ export function Sidebar({ current, onNavigate }: SidebarProps) {
               pages={adminPages}
               current={current}
               onNavigate={onNavigate}
+              collapsed={collapsed}
             />
           </div>
         )}
       </nav>
 
-      <div className="m-400 rounded-xl bg-muted p-400">
-        <p className="font-heading text-400 leading-400 font-normal">More pages to come</p>
-        <p className="mt-100 text-200 leading-200 text-muted-foreground">
-          New dashboard topics will appear here as they are added.
-        </p>
-      </div>
+      {!collapsed && (
+        <div className="m-400 rounded-xl bg-muted p-400">
+          <p className="font-heading text-400 leading-400 font-normal">More pages to come</p>
+          <p className="mt-100 text-200 leading-200 text-muted-foreground">
+            New dashboard topics will appear here as they are added.
+          </p>
+        </div>
+      )}
 
-      <UserCard />
+      {!collapsed && <UserCard />}
     </div>
   );
 }
