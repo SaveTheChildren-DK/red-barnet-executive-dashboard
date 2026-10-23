@@ -61,11 +61,21 @@ export function RegularDonorsTrend() {
         <RangeToggle value={range} onChange={setRange} />
       </div>
 
-      <div className="mt-500 min-h-[400px]">
+      <div className="relative mt-500 min-h-[380px]">
         {trend.status === 'loading' && (
-          <p role="status" className="text-300 text-muted-foreground">
-            Loading regular donors…
-          </p>
+          <div
+            role="status"
+            aria-live="polite"
+            className="absolute inset-0 flex flex-col items-center justify-center gap-300"
+          >
+            <span
+              aria-hidden
+              className="h-10 w-10 animate-spin rounded-full border-4 border-border border-t-primary"
+            />
+            <span className="text-300 leading-300 font-bold text-muted-foreground">
+              Loading visual
+            </span>
+          </div>
         )}
         {trend.status === 'error' && (
           <p role="alert" className="text-300 font-bold text-primary">

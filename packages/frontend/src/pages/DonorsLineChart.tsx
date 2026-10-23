@@ -3,6 +3,7 @@ import type { VisualizationSpec } from '@microsoft/fabric-visuals';
 import type { DataTable } from '@microsoft/fabric-visuals-core';
 import { useMemo } from 'react';
 
+import { brandFonts } from '@/brand/tokens';
 import baseSpec from '@/queries/donors/regular-donors-line.json';
 
 import type { MonthPoint, TrendRange } from './use-regular-donors-trend';
@@ -47,5 +48,13 @@ export function DonorsLineChart({
     } as VisualizationSpec;
   }, [range]);
 
-  return <VegaVisual spec={spec} data={data} theme={theme} style={{ height: 400 }} />;
+  return (
+    <VegaVisual
+      spec={spec}
+      data={data}
+      theme={theme}
+      configVegaLite={{ axis: { labelFont: brandFonts.data, titleFont: brandFonts.data } }}
+      style={{ height: 380 }}
+    />
+  );
 }
