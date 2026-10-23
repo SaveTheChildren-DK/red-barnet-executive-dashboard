@@ -1,0 +1,1 @@
+{ "query": "EVALUATE SELECTCOLUMNS(INFO.VIEW.RELATIONSHIPS(), \"From\", [FromTable], \"FromCol\", [FromColumn], \"To\", [ToTable], \"ToCol\", [ToColumn], \"Active\", [IsActive])" }

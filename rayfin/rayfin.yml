@@ -2,6 +2,8 @@ id: red-barnet-executive-dashboard
 name: Red Barnet Executive Dashboard
 version: 1.0.0
 services:
+  connectors:
+    enabled: true
   auth:
     enabled: true
     fabric:
@@ -30,3 +32,14 @@ services:
     enabled: false
   functions:
     enabled: false
+connectors:
+  - name: fundraising
+    type: fabric-semanticmodel
+    config:
+      workspaceId: e5aebf1f-1f69-41f3-afb3-06bdf5f708fe
+      itemId: 0a87a2da-a827-42ee-a20c-12f131c809c2
+    auth:
+      type: delegated
+    version: "1"
+    operations:
+      - name: executeQuery

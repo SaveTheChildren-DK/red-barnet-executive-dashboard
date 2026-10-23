@@ -1,0 +1,7 @@
+EVALUATE
+SUMMARIZECOLUMNS(
+    'Date'[Year],
+    FILTER(VALUES('Date'[Year]), 'Date'[Year] <= YEAR(TODAY())),
+    "Revenue (Agreement Donations)", [Revenue (Agreement Donations)]
+)
+ORDER BY 'Date'[Year]

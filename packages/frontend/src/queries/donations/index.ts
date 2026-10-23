@@ -1,0 +1,13 @@
+import singleByYearQuery from './single-donations-by-year.dax?raw';
+import agreementByYearQuery from './agreement-donations-by-year.dax?raw';
+import { fundraisingConnection } from '../connection';
+
+/** Revenue from single donations per year. */
+export function singleDonationsByYear() {
+  return { connection: fundraisingConnection, query: singleByYearQuery };
+}
+
+/** Revenue from agreement donations per year. */
+export function agreementDonationsByYear() {
+  return { connection: fundraisingConnection, query: agreementByYearQuery };
+}

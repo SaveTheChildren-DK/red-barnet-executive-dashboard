@@ -1,0 +1,9 @@
+EVALUATE
+SUMMARIZECOLUMNS(
+    'Date'[Year],
+    FILTER(VALUES('Date'[Year]), 'Date'[Year] = YEAR(TODAY())),
+    "Regular Donors", [Regular Donors],
+    "Regular Donors (New)", [Regular Donors (New)],
+    "Regular Donors (Base)", [Regular Donors (Base)],
+    "Active Agreements", [Active Agreements]
+)
