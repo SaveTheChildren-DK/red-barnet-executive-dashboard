@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 
+import { formatNumber, formatPercent } from './format';
 import type { MonthPoint } from './use-regular-donors-trend';
 
 const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const numberFormat = new Intl.NumberFormat('en-GB');
 
 const height = 400;
 const marginX = 16;
@@ -34,7 +34,7 @@ function formatDelta(current: number, base: number) {
   const sign = diff > 0 ? '+' : diff < 0 ? '−' : '';
   return {
     positive: diff >= 0,
-    text: `${sign}${numberFormat.format(Math.abs(diff))} (${sign}${Math.abs(pct).toFixed(1)}%)`,
+    text: `${sign}${formatNumber(Math.abs(diff))} (${sign}${formatPercent(Math.abs(pct))})`,
   };
 }
 
@@ -57,7 +57,7 @@ function Bracket({ label, delta, x1, x2, y, drop1, drop2, pill = 'center' }: Bra
   const mid = pill === 'end' ? x2 - pillWidth / 2 : (x1 + x2) / 2;
 
   return (
-    <g className="stroke-muted-foreground" fill="none" strokeWidth={1.5}>
+    <g className="stroke-rb-plum" fill="none" strokeWidth={1.5}>
       <path d={`M${x1} ${drop1} V${y} H${x2} V${drop2 - 6}`} strokeLinejoin="round" />
       <path
         d={`M${x2 - 5} ${drop2 - 8} L${x2} ${drop2} L${x2 + 5} ${drop2 - 8}`}
@@ -71,7 +71,7 @@ function Bracket({ label, delta, x1, x2, y, drop1, drop2, pill = 'center' }: Bra
         height={pillHeight}
         rx={pillHeight / 2}
         stroke="none"
-        className={delta.positive ? 'fill-rb-green' : 'fill-rb-red'}
+        className="fill-rb-plum"
       />
       <text
         x={mid}
@@ -79,7 +79,7 @@ function Bracket({ label, delta, x1, x2, y, drop1, drop2, pill = 'center' }: Bra
         textAnchor="middle"
         dominantBaseline="central"
         stroke="none"
-        className={delta.positive ? 'fill-rb-black' : 'fill-rb-white'}
+        className="fill-rb-white"
         fontSize={13}
         fontWeight={600}
       >
@@ -112,7 +112,7 @@ export function DonorsBarChart({ points }: { points: MonthPoint[] }) {
           width={width}
           height={height}
           role="img"
-          aria-label={`Regular donors per month. ${numberFormat.format(current.value)} in ${monthNames[current.month - 1]} ${current.year}.`}
+          aria-label={`Regular donors per month. ${formatNumber(current.value)} in ${monthNames[current.month - 1]} ${current.year}.`}
           className="font-data"
         >
           <line
@@ -143,7 +143,7 @@ export function DonorsBarChart({ points }: { points: MonthPoint[] }) {
                   rx={3}
                   className={fill}
                 >
-                  <title>{`${monthNames[p.month - 1]} ${p.year}: ${numberFormat.format(p.value)}`}</title>
+                  <title>{`${monthNames[p.month - 1]} ${p.year}: ${formatNumber(p.value)}`}</title>
                 </rect>
                 {(showAllLabels || isCurrent || isCompared) && (
                   <text
@@ -154,7 +154,7 @@ export function DonorsBarChart({ points }: { points: MonthPoint[] }) {
                     fontSize={12}
                     fontWeight={500}
                   >
-                    {numberFormat.format(p.value)}
+                    {formatNumber(p.value)}
                   </text>
                 )}
                 <text

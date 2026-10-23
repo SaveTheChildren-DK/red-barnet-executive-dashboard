@@ -1,9 +1,25 @@
 {
   "$schema": "https://vega.github.io/schema/vega-lite/v6.json",
-  "description": "Regular donors per month as a line",
-  "mark": { "type": "line", "color": "#DA291C", "strokeWidth": 3, "tooltip": true },
+  "description": "Regular donors and active agreements per month as lines",
+  "mark": { "type": "line", "strokeWidth": 3 },
   "encoding": {
     "x": { "field": "month", "type": "temporal", "axis": { "title": null } },
-    "y": { "field": "donors", "type": "quantitative", "scale": { "zero": false } }
+    "y": {
+      "field": "count",
+      "type": "quantitative",
+      "scale": { "zero": false },
+      "axis": { "title": null, "labelExpr": "replace(format(datum.value, ',.0f'), /,/g, '.')" }
+    },
+    "color": {
+      "field": "series",
+      "type": "nominal",
+      "scale": { "domain": ["Regular Donors", "Active Agreements"], "range": ["#DA291C", "#009CA6"] },
+      "legend": { "title": null }
+    },
+    "tooltip": [
+      { "field": "series", "type": "nominal", "title": "Series" },
+      { "field": "month", "type": "temporal", "title": "Month", "format": "%b %Y" },
+      { "field": "label", "type": "nominal", "title": "Value" }
+    ]
   }
 }

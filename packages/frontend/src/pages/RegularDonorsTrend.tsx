@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { cn } from '@/lib/utils';
 
 import { DonorsBarChart } from './DonorsBarChart';
-import { DonorsLineChart } from './DonorsLineChart';
+import { DonorsLineChart, type LineSeries } from './DonorsLineChart';
 import { trendRanges, useRegularDonorsTrend, type TrendRange } from './use-regular-donors-trend';
 
 function RangeToggle({
@@ -40,9 +40,51 @@ function RangeToggle({
   );
 }
 
+const seriesOptions: readonly { id: LineSeries; color: string }[] = [
+  { id: 'Regular Donors', color: 'bg-rb-red' },
+  { id: 'Active Agreements', color: 'bg-rb-teal' },
+];
+
+/** Switch lines on and off; at least one stays selected. */
+function SeriesToggle({
+  value,
+  onChange,
+}: {
+  value: readonly LineSeries[];
+  onChange: (series: readonly LineSeries[]) => void;
+}) {
+  return (
+    <div role="group" aria-label="Lines" className="inline-flex gap-200">
+      {seriesOptions.map((s) => {
+        const on = value.includes(s.id);
+        return (
+          <button
+            key={s.id}
+            type="button"
+            aria-pressed={on}
+            onClick={() => {
+              if (on && value.length === 1) return;
+              onChange(on ? value.filter((v) => v !== s.id) : [...value, s.id]);
+            }}
+            className={cn(
+              'inline-flex items-center gap-200 rounded-lg border px-300 py-100 text-300 leading-300 font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+              on
+                ? 'border-foreground bg-card text-foreground'
+                : 'border-border text-muted-foreground hover:text-foreground'
+            )}
+          >
+            <span aria-hidden className={cn('h-3 w-3 rounded-full', on ? s.color : 'bg-border')} />
+            {s.id}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 /** Development of regular donors: bars with YoY / MoM for 13 months, lines for longer ranges. */
 export function RegularDonorsTrend() {
   const [range, setRange] = useState<TrendRange>('13m');
+  const [series, setSeries] = useState<readonly LineSeries[]>(['Regular Donors']);
   const trend = useRegularDonorsTrend(range);
 
   return (
@@ -54,11 +96,14 @@ export function RegularDonorsTrend() {
           </h2>
           <p className="mt-100 text-300 leading-300 font-medium text-muted-foreground">
             {range === '13m'
-              ? 'Active regular donors at the end of each of the last 13 months.'
+              ? 'Active regular donors at the end of each month over the past year.'
               : 'Active regular donors at the end of each month.'}
           </p>
         </div>
-        <RangeToggle value={range} onChange={setRange} />
+        <div className="flex flex-wrap items-center gap-300">
+          {range !== '13m' && <SeriesToggle value={series} onChange={setSeries} />}
+          <RangeToggle value={range} onChange={setRange} />
+        </div>
       </div>
 
       <div className="relative mt-500 min-h-[400px]">
@@ -86,7 +131,7 @@ export function RegularDonorsTrend() {
           (range === '13m' ? (
             <DonorsBarChart points={trend.points} />
           ) : (
-            <DonorsLineChart points={trend.points} range={range} />
+            <DonorsLineChart points={trend.points} range={range} series={series} />
           ))}
       </div>
     </section>

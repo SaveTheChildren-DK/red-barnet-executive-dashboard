@@ -6,13 +6,16 @@ export interface MonthPoint {
   date: string;
   year: number;
   month: number;
+  /** Regular Donors */
   value: number;
+  /** Active Agreements */
+  agreements: number;
 }
 
 export type TrendRange = '13m' | '2y' | '5y' | '10y';
 
 export const trendRanges: readonly { id: TrendRange; label: string; monthsBack: number }[] = [
-  { id: '13m', label: '13 months', monthsBack: 12 },
+  { id: '13m', label: '1 year', monthsBack: 12 },
   { id: '2y', label: '2 years', monthsBack: 23 },
   { id: '5y', label: '5 years', monthsBack: 59 },
   { id: '10y', label: '10 years', monthsBack: 119 },
@@ -38,7 +41,8 @@ export function useRegularDonorsTrend(range: TrendRange): TrendState {
   const yearIdx = names.findIndex((n) => n.endsWith('[Year]'));
   const monthIdx = names.findIndex((n) => n.endsWith('[Month]'));
   const valueIdx = names.findIndex((n) => n.includes('Regular Donors'));
-  if (yearIdx < 0 || monthIdx < 0 || valueIdx < 0) {
+  const agreementsIdx = names.findIndex((n) => n.includes('Active Agreements'));
+  if (yearIdx < 0 || monthIdx < 0 || valueIdx < 0 || agreementsIdx < 0) {
     return { status: 'error', message: 'The model returned an unexpected set of columns.' };
   }
 
@@ -51,6 +55,7 @@ export function useRegularDonorsTrend(range: TrendRange): TrendState {
         year,
         month,
         value: Number(row[valueIdx]),
+        agreements: Number(row[agreementsIdx]),
       };
     })
     .filter((p) => Number.isFinite(p.value))
