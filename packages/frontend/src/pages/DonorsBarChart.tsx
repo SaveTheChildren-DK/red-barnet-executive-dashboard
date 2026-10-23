@@ -10,7 +10,7 @@ const marginX = 16;
 const barsTop = 124;
 const baseline = height - 48;
 const yoyLineY = 30;
-const momLineY = 78;
+const momLineY = 66;
 const pillHeight = 26;
 
 function useWidth() {
@@ -54,10 +54,10 @@ interface BracketProps {
 function Bracket({ label, delta, x1, x2, y, drop1, drop2, pill = 'center' }: BracketProps) {
   const text = `${label} ${delta.text}`;
   const pillWidth = text.length * 7.4 + 22;
-  const mid = pill === 'end' ? x2 - pillWidth / 2 : (x1 + x2) / 2;
+  const mid = pill === 'end' ? x2 - pillWidth / 2 + 20 : (x1 + x2) / 2;
 
   return (
-    <g className="stroke-rb-plum" fill="none" strokeWidth={1.5}>
+    <g className="stroke-rb-biscuit" fill="none" strokeWidth={1.5}>
       <path d={`M${x1} ${drop1} V${y} H${x2} V${drop2 - 6}`} strokeLinejoin="round" />
       <path
         d={`M${x2 - 5} ${drop2 - 8} L${x2} ${drop2} L${x2 + 5} ${drop2 - 8}`}
@@ -81,7 +81,7 @@ function Bracket({ label, delta, x1, x2, y, drop1, drop2, pill = 'center' }: Bra
         stroke="none"
         className="fill-rb-black"
         fontSize={13}
-        fontWeight={400}
+        fontWeight={500}
       >
         {text}
       </text>
@@ -154,7 +154,7 @@ export function DonorsBarChart({ points }: { points: MonthPoint[] }) {
                     fontSize={12}
                     fontWeight={500}
                   >
-                    {isCurrent || isCompared ? formatNumber(p.value) : formatCompact(p.value)}
+                    {isCurrent ? formatNumber(p.value) : formatCompact(p.value)}
                   </text>
                 )}
                 <text
