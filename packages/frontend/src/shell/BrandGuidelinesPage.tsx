@@ -77,12 +77,12 @@ function SwatchGroup({ title, note, swatches }: { title: string; note?: string; 
 }
 
 const lato = [
-  ['Light 300', 300],
-  ['Regular 400', 400],
-  ['Medium 500', 500],
-  ['SemiBold 600', 600],
-  ['Bold 700', 700],
   ['Black 900', 900],
+  ['Bold 700', 700],
+  ['SemiBold 600', 600],
+  ['Medium 500', 500],
+  ['Regular 400', 400],
+  ['Light 300', 300],
 ] as const;
 
 /** Brand guidelines reference. Shown only to the users listed in access.ts. */
