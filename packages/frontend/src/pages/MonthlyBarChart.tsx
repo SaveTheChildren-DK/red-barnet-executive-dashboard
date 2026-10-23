@@ -32,7 +32,15 @@ function useWidth() {
 }
 
 /** Monthly bars: primary colour for the current month, biscuit for the others. */
-export function MonthlyBarChart({ points, label }: { points: RevenuePoint[]; label: string }) {
+export function MonthlyBarChart({
+  points,
+  label,
+  formatLabel = formatMillions,
+}: {
+  points: RevenuePoint[];
+  label: string;
+  formatLabel?: (value: number) => string;
+}) {
   const { ref, width } = useWidth();
   const count = points.length;
   const current = points[count - 1];
@@ -86,7 +94,7 @@ export function MonthlyBarChart({ points, label }: { points: RevenuePoint[]; lab
                     fontSize={12}
                     fontWeight={500}
                   >
-                    {formatMillions(p.value)}
+                    {formatLabel(p.value)}
                   </text>
                 )}
                 <text

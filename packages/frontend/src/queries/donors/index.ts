@@ -1,6 +1,7 @@
 import kpisQuery from './regular-donors-kpis.dax?raw';
 import byYearQuery from './regular-donors-by-year.dax?raw';
 import adHocByYearQuery from './ad-hoc-donors-by-year.dax?raw';
+import adHocMonthlyQuery from './ad-hoc-donors-monthly.dax?raw';
 import trendQuery from './regular-donors-trend.dax?raw';
 import { fundraisingConnection } from '../connection';
 
@@ -29,4 +30,9 @@ export function regularDonorsTrend(monthsBack: number) {
 /** Ad-hoc donors per year. */
 export function adHocDonorsByYear() {
   return { connection: fundraisingConnection, query: adHocByYearQuery };
+}
+
+/** Ad-hoc donors for the current and previous 12 months. Columns: Year, Month, value. */
+export function adHocDonorsMonthly() {
+  return { connection: fundraisingConnection, query: adHocMonthlyQuery };
 }

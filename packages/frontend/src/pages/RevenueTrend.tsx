@@ -1,6 +1,7 @@
 import { useSemanticModelQuery } from '@/hooks/use-semantic-model-query';
-import { agreementDonationsMonthly, singleDonationsMonthly } from '@/queries';
+import { adHocDonorsMonthly, agreementDonationsMonthly, singleDonationsMonthly } from '@/queries';
 
+import { formatNumber } from './format';
 import { LoadingVisual } from './LoadingVisual';
 import { MonthlyBarChart, type RevenuePoint } from './MonthlyBarChart';
 
@@ -10,9 +11,19 @@ interface RevenueTrendProps {
   /** Series name used for the accessible label. */
   label: string;
   query: { connection: string; query: string };
+  /** Text identifying the measure column in the result. */
+  valueName?: string;
+  formatLabel?: (value: number) => string;
 }
 
-function RevenueTrend({ title, description, label, query }: RevenueTrendProps) {
+function RevenueTrend({
+  title,
+  description,
+  label,
+  query,
+  valueName = 'Revenue',
+  formatLabel,
+}: RevenueTrendProps) {
   const { data, isLoading, error } = useSemanticModelQuery(query);
 
   let points: RevenuePoint[] | undefined;
@@ -24,11 +35,16 @@ function RevenueTrend({ title, description, label, query }: RevenueTrendProps) {
     const names = data.table.columns.map((c) => c.name);
     const yearIdx = names.findIndex((n) => n.endsWith('[Year]'));
     const monthIdx = names.findIndex((n) => n.endsWith('[Month]'));
-    const valueIdx = names.findIndex((n) => n.includes('Revenue'));
+    const valueIdx = names.findIndex((n) => n.includes(valueName));
     if (yearIdx < 0 || monthIdx < 0 || valueIdx < 0) {
       failure = 'The model returned an unexpected set of columns.';
     } else {
       points = data.table.rows
+        .filter((row) => {
+          const year = Number(row[yearIdx]);
+          const month = Number(row[monthIdx]);
+          return row[yearIdx] != null && row[monthIdx] != null && year > 0 && month >= 1 && month <= 12;
+        })
         .map((row) => {
           const year = Number(row[yearIdx]);
           const month = Number(row[monthIdx]);
@@ -57,7 +73,7 @@ function RevenueTrend({ title, description, label, query }: RevenueTrendProps) {
             Could not load the data: {failure}
           </p>
         )}
-        {points && <MonthlyBarChart points={points} label={label} />}
+        {points && <MonthlyBarChart points={points} label={label} formatLabel={formatLabel} />}
       </div>
     </section>
   );
@@ -70,6 +86,19 @@ export function SingleDonationsTrend() {
       description="Revenue from single donations per month over the past year."
       label="Single donation revenue"
       query={singleDonationsMonthly()}
+    />
+  );
+}
+
+export function AdHocDonorsTrend() {
+  return (
+    <RevenueTrend
+      title="Ad-hoc donors"
+      description="Ad-hoc donors per month over the past year."
+      label="Ad-hoc donors"
+      query={adHocDonorsMonthly()}
+      valueName="Ad-Hoc Donors"
+      formatLabel={formatNumber}
     />
   );
 }
