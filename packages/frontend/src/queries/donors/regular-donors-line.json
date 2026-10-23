@@ -1,0 +1,9 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v6.json",
+  "description": "Regular donors per month as a line",
+  "mark": { "type": "line", "color": "#DA291C", "strokeWidth": 3, "tooltip": true },
+  "encoding": {
+    "x": { "field": "month", "type": "temporal", "axis": { "title": null } },
+    "y": { "field": "donors", "type": "quantitative", "scale": { "zero": false } }
+  }
+}
