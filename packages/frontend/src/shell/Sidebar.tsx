@@ -100,8 +100,8 @@ function SubLink({
         className={cn(
           'relative flex items-center rounded-lg py-200 pr-300 pl-300 text-300 leading-300 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
           active
-            ? 'bg-accent font-black text-accent-foreground'
-            : 'font-bold text-muted-foreground hover:bg-hover hover:text-foreground'
+            ? 'bg-accent font-bold text-accent-foreground'
+            : 'font-semibold text-muted-foreground hover:bg-hover hover:text-foreground'
         )}
       >
         {active && (
