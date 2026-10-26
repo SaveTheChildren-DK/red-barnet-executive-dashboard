@@ -114,23 +114,25 @@ export function DonorsBarChart({ points }: { points: MonthPoint[] }) {
 
   return (
     <div ref={ref} className="w-full">
-      <div role="group" aria-label="Comparison" className="mb-200 flex justify-end gap-200">
-        {comparisonOptions.map((c) => (
-          <button
-            key={c}
-            type="button"
-            aria-pressed={shown[c]}
-            disabled={c === 'YoY' ? !lastYear : !previous}
-            onClick={() => setShown((s) => ({ ...s, [c]: !s[c] }))}
-            className={`rounded-full border px-300 py-50 text-200 leading-200 font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-40 ${
-              shown[c]
-                ? 'border-rb-plum bg-rb-plum text-white'
-                : 'border-border text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            {c}
-          </button>
-        ))}
+      <div className="mb-200 flex justify-end">
+        <div role="group" aria-label="Comparison" className="inline-flex gap-200 self-start">
+          {comparisonOptions.map((c) => (
+            <button
+              key={c}
+              type="button"
+              aria-pressed={shown[c]}
+              disabled={c === 'YoY' ? !lastYear : !previous}
+              onClick={() => setShown((s) => ({ ...s, [c]: !s[c] }))}
+              className={`inline-flex items-center rounded-lg border px-300 py-100 text-300 leading-300 font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-40 ${
+                shown[c]
+                  ? 'border-rb-plum bg-rb-plum text-white'
+                  : 'border-border text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              {c}
+            </button>
+          ))}
+        </div>
       </div>
       {width > 0 && count > 0 && (
         <svg
@@ -157,9 +159,7 @@ export function DonorsBarChart({ points }: { points: MonthPoint[] }) {
               ? 'fill-primary'
               : isHighlighted(i)
                 ? 'fill-rb-plum'
-                : isCompared
-                  ? 'fill-rb-biscuit'
-                  : 'fill-rb-light-grey';
+                : 'fill-rb-light-grey';
             return (
               <g key={p.date}>
                 <rect
