@@ -1,4 +1,4 @@
-import { Menu, X } from 'lucide-react';
+import { Info, Menu, X } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
@@ -125,12 +125,28 @@ export function AppShell({ children }: { children?: ReactNode }) {
           <div className="mx-auto max-w-[1400px]">
             <div className="flex flex-wrap items-end justify-between gap-300">
               <div className="min-w-0">
-                <h1 className="text-hero-800 leading-hero-800 font-semibold tracking-wide uppercase">
-                  {page.title}
-                </h1>
-                <p className="mt-100 text-400 leading-400 font-medium text-muted-foreground">
-                  {page.description}
-                </p>
+                <div className="flex items-center gap-200">
+                  <h1 className="text-hero-800 leading-hero-800 font-semibold tracking-wide uppercase">
+                    {page.title}
+                  </h1>
+                  <div className="group relative">
+                    <button
+                      type="button"
+                      aria-label={`About ${page.title}`}
+                      aria-describedby="page-description"
+                      className="flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    >
+                      <Info className="icon-size-300" />
+                    </button>
+                    <div
+                      id="page-description"
+                      role="tooltip"
+                      className="invisible absolute top-full left-0 z-20 mt-200 w-72 rounded-lg border border-border bg-card px-300 py-200 text-300 leading-300 font-medium text-muted-foreground opacity-0 shadow-lg transition-all duration-150 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 translate-y-1"
+                    >
+                      {page.description}
+                    </div>
+                  </div>
+                </div>
               </div>
               {category && <SectionNav category={category} current={page} />}
             </div>
