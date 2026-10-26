@@ -66,18 +66,21 @@ function SwatchGroup({ title, note, swatches }: { title: string; note?: string; 
       {note && <p className="mt-100 mb-300 text-300 text-muted-foreground">{note}</p>}
       <div className="grid grid-cols-2 gap-300 sm:grid-cols-3 lg:grid-cols-5">
         {swatches.map((s) => (
-          <div key={s.token} className="group overflow-hidden rounded-xl border border-border">
+          <div key={s.token} className="group relative rounded-xl border border-border">
             <div
-              className="relative flex h-20 items-end p-300 text-200 font-bold"
+              className="flex h-20 items-end rounded-t-xl p-300 text-200 font-bold"
               style={{ backgroundColor: s.hex, color: s.light ? '#222221' : '#ffffff' }}
             >
               {s.name}
-              {s.accents && (
-                <div className="absolute inset-0 flex flex-col opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+            </div>
+            {s.accents && (
+              <div className="invisible absolute top-0 left-full z-20 ml-200 w-56 rounded-xl border border-border bg-card p-300 opacity-0 shadow-lg transition-opacity group-hover:visible group-hover:opacity-100">
+                <p className="mb-200 text-200 font-bold">{s.name} accents</p>
+                <div className="flex flex-col gap-100">
                   {accentTints(s.hex).map((t) => (
                     <div
                       key={t.label}
-                      className="flex flex-1 items-center justify-between px-300 text-200 font-bold"
+                      className="flex items-center justify-between rounded-lg px-300 py-200 text-200 font-bold"
                       style={{ backgroundColor: t.hex, color: isLightHex(t.hex) ? '#222221' : '#ffffff' }}
                     >
                       <span>{t.label}</span>
@@ -85,8 +88,8 @@ function SwatchGroup({ title, note, swatches }: { title: string; note?: string; 
                     </div>
                   ))}
                 </div>
-              )}
-            </div>
+              </div>
+            )}
             <div className="p-300 text-200">
               <p className="font-bold uppercase">{s.hex}</p>
               <p className="text-muted-foreground">{s.token}</p>
