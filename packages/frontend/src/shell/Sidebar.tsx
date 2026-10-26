@@ -212,7 +212,7 @@ export function Sidebar({ current, onNavigate, collapsed = false, onToggle }: Si
           <img
             src={brandLogos.symbolColor}
             alt="Red Barnet"
-            className="h-9 w-9 shrink-0 select-none"
+            className="h-9 w-9 shrink-0 select-none dark:brightness-0 dark:invert"
             draggable={false}
           />
           <div className="flex min-w-0 flex-1 items-center gap-300 rounded-xl border border-border px-300 py-300">
