@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { brandColors, brandLogos } from '@/brand/tokens';
+import { accentTints, brandColors, brandLogos } from '@/brand/tokens';
 
 interface Swatch {
   name: string;
@@ -8,10 +8,19 @@ interface Swatch {
   hex: string;
   note?: string;
   light?: boolean;
+  accents?: boolean;
+}
+
+function isLightHex(hex: string) {
+  const n = parseInt(hex.slice(1), 16);
+  const r = (n >> 16) & 255;
+  const g = (n >> 8) & 255;
+  const b = n & 255;
+  return 0.299 * r + 0.587 * g + 0.114 * b > 150;
 }
 
 const primary: Swatch[] = [
-  { name: 'Red', token: 'rb-red', hex: brandColors.primary.red, note: 'Dominant brand color' },
+  { name: 'Red', token: 'rb-red', hex: brandColors.primary.red, note: 'Dominant brand color', accents: true },
   { name: 'White', token: 'rb-white', hex: brandColors.primary.white, light: true },
   { name: 'Black', token: 'rb-black', hex: brandColors.primary.black, note: 'Limited use' },
 ];
@@ -23,14 +32,14 @@ const digital: Swatch[] = [
 ];
 
 const secondary: Swatch[] = [
-  { name: 'Biscuit', token: 'rb-biscuit', hex: brandColors.secondary.biscuit, light: true },
-  { name: 'Plum', token: 'rb-plum', hex: brandColors.secondary.plum },
-  { name: 'Orange', token: 'rb-orange', hex: brandColors.secondary.orange },
-  { name: 'Mustard', token: 'rb-mustard', hex: brandColors.secondary.mustard, light: true },
-  { name: 'Teal', token: 'rb-teal', hex: brandColors.secondary.teal },
-  { name: 'Green', token: 'rb-green', hex: brandColors.secondary.green, light: true },
-  { name: 'Pink', token: 'rb-pink', hex: brandColors.secondary.pink, light: true },
-  { name: 'Purple', token: 'rb-purple', hex: brandColors.secondary.purple, light: true },
+  { name: 'Biscuit', token: 'rb-biscuit', hex: brandColors.secondary.biscuit, light: true, accents: true },
+  { name: 'Plum', token: 'rb-plum', hex: brandColors.secondary.plum, accents: true },
+  { name: 'Orange', token: 'rb-orange', hex: brandColors.secondary.orange, accents: true },
+  { name: 'Mustard', token: 'rb-mustard', hex: brandColors.secondary.mustard, light: true, accents: true },
+  { name: 'Teal', token: 'rb-teal', hex: brandColors.secondary.teal, accents: true },
+  { name: 'Green', token: 'rb-green', hex: brandColors.secondary.green, light: true, accents: true },
+  { name: 'Pink', token: 'rb-pink', hex: brandColors.secondary.pink, light: true, accents: true },
+  { name: 'Purple', token: 'rb-purple', hex: brandColors.secondary.purple, light: true, accents: true },
 ];
 
 const logos = [
@@ -57,13 +66,30 @@ function SwatchGroup({ title, note, swatches }: { title: string; note?: string; 
       {note && <p className="mt-100 mb-300 text-300 text-muted-foreground">{note}</p>}
       <div className="grid grid-cols-2 gap-300 sm:grid-cols-3 lg:grid-cols-5">
         {swatches.map((s) => (
-          <div key={s.token} className="overflow-hidden rounded-xl border border-border">
+          <div key={s.token} className="group relative rounded-xl border border-border">
             <div
-              className="flex h-20 items-end p-300 text-200 font-bold"
+              className="flex h-20 items-end rounded-t-xl p-300 text-200 font-bold"
               style={{ backgroundColor: s.hex, color: s.light ? '#222221' : '#ffffff' }}
             >
               {s.name}
             </div>
+            {s.accents && (
+              <div className="invisible absolute top-0 left-full z-20 ml-200 w-56 rounded-xl border border-border bg-card p-300 opacity-0 shadow-lg transition-opacity group-hover:visible group-hover:opacity-100">
+                <p className="mb-200 text-200 font-bold">{s.name} accents</p>
+                <div className="flex flex-col gap-100">
+                  {accentTints(s.hex).map((t) => (
+                    <div
+                      key={t.label}
+                      className="flex items-center justify-between rounded-lg px-300 py-200 text-200 font-bold"
+                      style={{ backgroundColor: t.hex, color: isLightHex(t.hex) ? '#222221' : '#ffffff' }}
+                    >
+                      <span>{t.label}</span>
+                      <span className="font-data tabular-nums">{t.hex}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
             <div className="p-300 text-200">
               <p className="font-bold uppercase">{s.hex}</p>
               <p className="text-muted-foreground">{s.token}</p>
@@ -122,6 +148,13 @@ export function BrandGuidelinesPage() {
           note="Reports, navigation, tables, charts and infographics. Use in a supporting role."
           swatches={secondary}
         />
+        <div className="mt-500 rounded-xl border border-border p-300 text-300">
+          <p className="font-bold">Accent tones</p>
+          <p className="mt-100 text-muted-foreground">
+            Each secondary color may also be used in five accent tones: Lighter 80 %, Lighter 60 %, Lighter 40 %,
+            Darker 25 % and Darker 50 %. Hover a secondary color above to see its accents.
+          </p>
+        </div>
       </Section>
 
       <Section title="Typography">
@@ -149,14 +182,6 @@ export function BrandGuidelinesPage() {
             </ul>
           </div>
         </div>
-        <div className="mt-600 rounded-xl bg-muted p-400">
-          <h3 className="text-400 leading-400 font-bold">Optional data font: Inter</h3>
-          <p className="mt-100 text-300 text-muted-foreground">
-            Lato stays the default. Inter may be used for tables and dense data visuals only (class
-            font-data). Never for headlines, navigation or body text.
-          </p>
-          <p className="font-data mt-300 text-400 font-medium">Inter: Denmark 12 480 · 4 215 300 · +8,4 %</p>
-        </div>
         <p className="mt-400 text-300 text-muted-foreground">
           Weights in use: Lato Black for table headers, labels and the active navigation item, Bold
           for other navigation, SemiBold for table cells, Medium for secondary text, Oswald
@@ -166,7 +191,65 @@ export function BrandGuidelinesPage() {
         </p>
       </Section>
 
+      <Section
+        title="Inter"
+        intro="The default font for data labels in data visualisations (values, axis labels and legends). Lato stays the default for everything else."
+      >
+        <div className="grid gap-600 lg:grid-cols-2">
+          <div>
+            <h3 className="text-400 leading-400 font-bold">Data labels: Inter</h3>
+            <p className="mt-100 mb-300 text-300 text-muted-foreground">
+              Use Inter for data labels in charts, and in tables and dense numeric visuals (class font-data).
+              Never for headlines, navigation or body text.
+            </p>
+            <p className="font-data text-500 font-medium">Denmark 12 480 · 4 215 300 · +8,4 %</p>
+          </div>
+          <div>
+            <h3 className="text-400 leading-400 font-bold">Weights</h3>
+            <ul className="mt-100 flex flex-col gap-100 font-data text-400">
+              {[
+                ['Bold 700', 700],
+                ['SemiBold 600', 600],
+                ['Medium 500', 500],
+                ['Regular 400', 400],
+              ].map(([label, weight]) => (
+                <li key={label} style={{ fontWeight: weight }}>
+                  {label}: 12 480 · 4 215 300
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+        <div className="mt-600 overflow-x-auto rounded-xl border border-border">
+          <table className="font-data w-full text-300 tabular-nums">
+            <thead className="bg-muted text-muted-foreground">
+              <tr>
+                <th className="px-400 py-200 text-left font-semibold">Month</th>
+                <th className="px-400 py-200 text-right font-semibold">Regular donors</th>
+                <th className="px-400 py-200 text-right font-semibold">Revenue</th>
+                <th className="px-400 py-200 text-right font-semibold">Change</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[
+                ['Aug 2026', '81 612', 'DKK 4 215 300', '+1,4 %'],
+                ['Sep 2026', '82 140', 'DKK 4 302 800', '+0,6 %'],
+                ['Oct 2026', '83 184', 'DKK 4 418 150', '+1,3 %'],
+              ].map((row) => (
+                <tr key={row[0]} className="border-t border-border">
+                  <td className="px-400 py-200 text-left font-medium">{row[0]}</td>
+                  <td className="px-400 py-200 text-right">{row[1]}</td>
+                  <td className="px-400 py-200 text-right">{row[2]}</td>
+                  <td className="px-400 py-200 text-right font-semibold">{row[3]}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Section>
+
       <Section title="Do and don't">
+
         <div className="grid gap-400 md:grid-cols-2">
           <ul className="list-disc space-y-100 pl-500 text-300">
             <li>Keep red dominant in every screen.</li>

@@ -1,6 +1,7 @@
 import { useContext } from 'react';
 
 import { AuthContext } from '@/hooks/auth.context';
+import { cn } from '@/lib/utils';
 
 /** "anna.wagner@x.org" -> "Anna Wagner". Falls back to the raw local part. */
 function nameFromEmail(email: string): string {
@@ -20,26 +21,36 @@ function initialsOf(name: string): string {
 }
 
 /** Signed-in user shown at the bottom of the sidebar. Hidden when no user is known. */
-export function UserCard() {
+export function UserCard({ collapsed = false }: { collapsed?: boolean }) {
   const email = useContext(AuthContext)?.session?.user?.email;
   if (!email) return null;
 
   const name = nameFromEmail(email);
 
   return (
-    <div className="flex items-center gap-300 border-t border-border px-500 py-400">
+    <div
+      className={cn(
+        'flex items-center border-t border-border py-400',
+        collapsed ? 'justify-center px-300' : 'gap-300 px-500'
+      )}
+    >
       <span
-        aria-hidden
+        aria-hidden={!collapsed ? true : undefined}
+        title={collapsed ? name : undefined}
         className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-200 font-bold text-accent-foreground"
       >
         {initialsOf(name)}
       </span>
-      <span className="min-w-0">
-        <span className="block truncate text-300 leading-300 font-black">{name}</span>
-        <span className="block truncate text-200 leading-200 font-medium text-muted-foreground" title={email}>
-          {email}
+      {collapsed ? (
+        <span className="sr-only">{name}</span>
+      ) : (
+        <span className="min-w-0">
+          <span className="block truncate text-300 leading-300 font-black">{name}</span>
+          <span className="block truncate text-200 leading-200 font-medium text-muted-foreground" title={email}>
+            {email}
+          </span>
         </span>
-      </span>
+      )}
     </div>
   );
 }

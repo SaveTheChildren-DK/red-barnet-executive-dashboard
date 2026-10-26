@@ -134,38 +134,42 @@
 
 @layer base {
   .dark {
-    /* Color tokens: dark theme */
-    --color-background: #141414;
-    --color-foreground: #f3f2ee;
+    /* Color tokens: dark theme (pure neutral greys, no warm tint) */
+    --color-background: #222222;
+    --color-foreground: #f2f2f2;
 
-    --color-card: #1e1e1e;
-    --color-card-foreground: #f3f2ee;
+    --color-card: #2b2b2b;
+    --color-card-foreground: #f2f2f2;
 
-    --color-popover: #1e1e1e;
-    --color-popover-foreground: #f3f2ee;
+    --color-popover: #2b2b2b;
+    --color-popover-foreground: #f2f2f2;
 
     --color-primary: #da291c;
     --color-primary-foreground: #ffffff;
 
-    --color-secondary: #262626;
-    --color-secondary-foreground: #f3f2ee;
+    --color-secondary: #383838;
+    --color-secondary-foreground: #f2f2f2;
 
-    --color-muted: #262626;
-    --color-muted-foreground: #b4b2ab;
+    --color-muted: #383838;
+    --color-muted-foreground: #b3b3b3;
 
-    --color-accent: #3a1f1c;
+    --color-accent: #3d2a28;
     --color-accent-foreground: #ff8a7f;
 
     --color-destructive: #ff8a7f;
-    --color-destructive-foreground: #141414;
+    --color-destructive-foreground: #222222;
 
-    --color-border: #333331;
-    --color-input: #333331;
+    --color-border: #454545;
+    --color-input: #454545;
     --color-ring: #ff6b5e;
 
     --color-brand: #da291c;
     --color-brand-foreground: #ff6b5e;
-    --color-hover: #2a2a29;
+    --color-hover: #353535;
+
+    /* Biscuit tones are light-mode only; neutral greys replace them in dark mode */
+    --color-rb-biscuit: #3a3a3a;
+    --color-rb-biscuit-25: #2e2e2e;
   }
 }
 @layer base {

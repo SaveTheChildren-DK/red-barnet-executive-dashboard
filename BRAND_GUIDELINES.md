@@ -66,6 +66,7 @@ Rules:
 - Red is always dominant; secondary colors only supplement it.
 - **Never** place large amounts of white text on red backgrounds (poor legibility). Short headings/labels on red are fine.
 - Charts: use `chartPalette` order (red, teal, orange, mustard, plum, green, purple, pink, biscuit). Check contrast of text on every fill.
+- **Accent tones** may be used for each secondary color: Lighter 80 %, Lighter 60 %, Lighter 40 %, Darker 25 %, Darker 50 %. Use them for chart series, highlights and backgrounds that need more shades than the base palette, and keep text contrast readable.
 
 ## Typography
 
@@ -74,7 +75,7 @@ Rules:
 | Headlines | **Oswald** | Medium (500, standard); Regular 400 and Light 300 for secondary headings and large figures | Upper or lower case allowed |
 | Everything else | **Lato** | Regular (400, standard); Light 300, SemiBold 600 (labels, table headers, nav), Bold 700, Black 900, plus italics | Subheadings, body, captions, sidebars, chart labels |
 | Fallback | Arial | — | Only when brand fonts are technically impossible |
-| Data (optional) | **Inter** (`font-data`) | Regular 400, Medium 500, SemiBold 600 | Tables and dense data visuals only; never for headlines, navigation or body text. Lato remains the default, including in tables unless Inter is chosen. |
+| Data | **Inter** (`font-data`) | Regular 400, Medium 500, SemiBold 600 | Default for data labels in data visualisations (values, axis labels, legends) and for tables and dense numeric visuals; never for headlines, navigation or body text. |
 
 Weight usage in the app (bold set): Oswald SemiBold (600) for page titles, Oswald Medium for other headlines; Lato Black (900) for table headers (`th`, global), the active navigation item and key labels; Lato Bold (700) for other navigation; Lato SemiBold (600) for table cells (`td`, global); Lato Medium (500) for subtitles and secondary text. Avoid Light (300) for small text; reserve it for very large figures.
 
