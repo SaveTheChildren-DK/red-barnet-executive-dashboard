@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronDown, LayoutDashboard, PanelLeftClose } from 'lucide-react';
+import { ChevronDown, LayoutDashboard, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 
 import { brandLogos } from '@/brand/tokens';
 import { cn } from '@/lib/utils';
@@ -216,9 +216,18 @@ export function Sidebar({ current, onNavigate, collapsed = false, onExpand, onTo
             onClick={onToggle}
             title="Toggle sidebar"
             aria-label="Toggle sidebar"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-lg hover:bg-hover"
+            className="group relative inline-flex h-11 w-11 items-center justify-center rounded-lg hover:bg-hover"
           >
-            <img src={brandLogos.symbolColor} alt="" className="h-9 w-9 select-none" draggable={false} />
+            <img
+              src={brandLogos.symbolColor}
+              alt=""
+              className="h-9 w-9 select-none transition-all duration-200 group-hover:scale-75 group-hover:opacity-0"
+              draggable={false}
+            />
+            <PanelLeftOpen
+              aria-hidden
+              className="icon-size-300 absolute scale-75 text-muted-foreground opacity-0 transition-all duration-200 group-hover:scale-100 group-hover:opacity-100"
+            />
           </button>
         </div>
       ) : (
