@@ -3,6 +3,10 @@ import { useEffect, useRef, useState } from 'react';
 import { formatCompact, formatNumber, formatPercent } from './format';
 import type { MonthPoint } from './use-regular-donors-trend';
 
+type Comparison = 'YoY' | 'MoM';
+
+const comparisonOptions: readonly Comparison[] = ['YoY', 'MoM'];
+
 const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 const height = 400;
@@ -53,14 +57,14 @@ interface BracketProps {
 /** Think-cell style difference bracket: a line across two bars with a pill in the middle. */
 function Bracket({ label, delta, x1, x2, y, drop1, drop2, pill = 'center' }: BracketProps) {
   const text = `${label} ${delta.text}`;
-  const pillWidth = text.length * 7.4 + 22;
+  const pillWidth = text.length * 6.8 + 18;
   const mid = pill === 'end' ? x2 - pillWidth / 2 + 20 : (x1 + x2) / 2;
 
   return (
-    <g className="stroke-rb-biscuit" fill="none" strokeWidth={1.5}>
+    <g className="stroke-rb-plum" fill="none" strokeWidth={1.25}>
       <path d={`M${x1} ${drop1} V${y} H${x2} V${drop2 - 6}`} strokeLinejoin="round" />
       <path
-        d={`M${x2 - 5} ${drop2 - 8} L${x2} ${drop2} L${x2 + 5} ${drop2 - 8}`}
+        d={`M${x2 - 4.5} ${drop2 - 7} L${x2} ${drop2} L${x2 + 4.5} ${drop2 - 7}`}
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -71,7 +75,7 @@ function Bracket({ label, delta, x1, x2, y, drop1, drop2, pill = 'center' }: Bra
         height={pillHeight}
         rx={pillHeight / 2}
         stroke="none"
-        className="fill-rb-biscuit"
+        className="fill-rb-plum"
       />
       <text
         x={mid}
@@ -79,9 +83,9 @@ function Bracket({ label, delta, x1, x2, y, drop1, drop2, pill = 'center' }: Bra
         textAnchor="middle"
         dominantBaseline="central"
         stroke="none"
-        className="fill-rb-black"
-        fontSize={13}
-        fontWeight={500}
+        className="fill-white"
+        fontSize={12}
+        fontWeight={600}
       >
         {text}
       </text>
@@ -92,6 +96,7 @@ function Bracket({ label, delta, x1, x2, y, drop1, drop2, pill = 'center' }: Bra
 /** Bars for the last 13 months, with year-over-year and month-over-month comparisons. Numbers use Inter. */
 export function DonorsBarChart({ points }: { points: MonthPoint[] }) {
   const { ref, width } = useWidth();
+  const [shown, setShown] = useState<Record<Comparison, boolean>>({ YoY: false, MoM: false });
   const count = points.length;
   const current = points[count - 1];
   const previous = count >= 2 ? points[count - 2] : undefined;
@@ -104,9 +109,29 @@ export function DonorsBarChart({ points }: { points: MonthPoint[] }) {
   const cx = (i: number) => marginX + pitch * i + pitch / 2;
   const showAllLabels = pitch >= 52;
   const labelTop = (i: number) => scaleY(points[i].value) - 22;
+  const isHighlighted = (i: number) =>
+    (shown.YoY && lastYear !== undefined && i === count - 13) || (shown.MoM && i === count - 2);
 
   return (
     <div ref={ref} className="w-full">
+      <div role="group" aria-label="Comparison" className="mb-200 flex justify-end gap-200">
+        {comparisonOptions.map((c) => (
+          <button
+            key={c}
+            type="button"
+            aria-pressed={shown[c]}
+            disabled={c === 'YoY' ? !lastYear : !previous}
+            onClick={() => setShown((s) => ({ ...s, [c]: !s[c] }))}
+            className={`rounded-full border px-300 py-50 text-200 leading-200 font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-40 ${
+              shown[c]
+                ? 'border-rb-plum bg-rb-plum text-white'
+                : 'border-border text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            {c}
+          </button>
+        ))}
+      </div>
       {width > 0 && count > 0 && (
         <svg
           width={width}
@@ -130,9 +155,11 @@ export function DonorsBarChart({ points }: { points: MonthPoint[] }) {
             const top = scaleY(p.value);
             const fill = isCurrent
               ? 'fill-primary'
-              : isCompared
-                ? 'fill-rb-biscuit'
-                : 'fill-rb-light-grey';
+              : isHighlighted(i)
+                ? 'fill-rb-plum'
+                : isCompared
+                  ? 'fill-rb-biscuit'
+                  : 'fill-rb-light-grey';
             return (
               <g key={p.date}>
                 <rect
@@ -183,7 +210,7 @@ export function DonorsBarChart({ points }: { points: MonthPoint[] }) {
             );
           })}
 
-          {lastYear && (
+          {lastYear && shown.YoY && (
             <Bracket
               label="YoY"
               delta={formatDelta(current.value, lastYear.value)}
@@ -194,7 +221,7 @@ export function DonorsBarChart({ points }: { points: MonthPoint[] }) {
               drop2={labelTop(count - 1)}
             />
           )}
-          {previous && (
+          {previous && shown.MoM && (
             <Bracket
               label="MoM"
               pill="end"
