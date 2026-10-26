@@ -13,8 +13,7 @@ const height = 400;
 const marginX = 16;
 const barsTop = 100;
 const baseline = height - 48;
-const yoyLineY = 30;
-const momLineY = 66;
+const bracketY = 30;
 const pillHeight = 26;
 
 function useWidth() {
@@ -96,7 +95,8 @@ function Bracket({ label, delta, x1, x2, y, drop1, drop2, pill = 'center' }: Bra
 /** Bars for the last 13 months, with year-over-year and month-over-month comparisons. Numbers use Inter. */
 export function DonorsBarChart({ points }: { points: MonthPoint[] }) {
   const { ref, width } = useWidth();
-  const [shown, setShown] = useState<Record<Comparison, boolean>>({ YoY: false, MoM: false });
+  const [selected, setSelected] = useState<Comparison | null>(null);
+  const shown = { YoY: selected === 'YoY', MoM: selected === 'MoM' };
   const count = points.length;
   const current = points[count - 1];
   const previous = count >= 2 ? points[count - 2] : undefined;
@@ -122,7 +122,7 @@ export function DonorsBarChart({ points }: { points: MonthPoint[] }) {
               type="button"
               aria-pressed={shown[c]}
               disabled={c === 'YoY' ? !lastYear : !previous}
-              onClick={() => setShown((s) => ({ ...s, [c]: !s[c] }))}
+              onClick={() => setSelected((s) => (s === c ? null : c))}
               className={`inline-flex items-center rounded-lg border px-300 py-100 text-300 leading-300 font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-40 ${
                 shown[c]
                   ? 'border-rb-plum bg-rb-plum text-white'
@@ -216,7 +216,7 @@ export function DonorsBarChart({ points }: { points: MonthPoint[] }) {
               delta={formatDelta(current.value, lastYear.value)}
               x1={cx(0)}
               x2={cx(count - 1) + barWidth * 0.28}
-              y={yoyLineY}
+              y={bracketY}
               drop1={labelTop(0)}
               drop2={labelTop(count - 1)}
             />
@@ -228,7 +228,7 @@ export function DonorsBarChart({ points }: { points: MonthPoint[] }) {
               delta={formatDelta(current.value, previous.value)}
               x1={cx(count - 2)}
               x2={cx(count - 1) - barWidth * 0.28}
-              y={momLineY}
+              y={bracketY}
               drop1={labelTop(count - 2)}
               drop2={labelTop(count - 1)}
             />
