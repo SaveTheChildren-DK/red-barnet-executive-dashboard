@@ -107,6 +107,14 @@ export function AppShell({ children }: { children?: ReactNode }) {
               <span aria-hidden className="mx-200">
                 /
               </span>
+              {category && (
+                <>
+                  <span>{category.title}</span>
+                  <span aria-hidden className="mx-200">
+                    /
+                  </span>
+                </>
+              )}
               <span className="font-black text-foreground">{page.title}</span>
             </nav>
           </div>
