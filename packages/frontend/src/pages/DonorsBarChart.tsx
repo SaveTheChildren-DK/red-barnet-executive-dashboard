@@ -11,7 +11,7 @@ const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep
 
 const height = 400;
 const marginX = 16;
-const barsTop = 124;
+const barsTop = 100;
 const baseline = height - 48;
 const yoyLineY = 30;
 const momLineY = 66;
