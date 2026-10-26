@@ -1,4 +1,4 @@
-import { Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
@@ -28,7 +28,12 @@ export function AppShell({ children }: { children?: ReactNode }) {
           collapsed ? 'lg:w-20' : 'lg:w-64'
         )}
       >
-        <Sidebar current={page} collapsed={collapsed} onExpand={() => setCollapsed(false)} />
+        <Sidebar
+          current={page}
+          collapsed={collapsed}
+          onExpand={() => setCollapsed(false)}
+          onToggle={() => setCollapsed((c) => !c)}
+        />
       </aside>
 
       <div
@@ -66,19 +71,6 @@ export function AppShell({ children }: { children?: ReactNode }) {
               className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border text-muted-foreground hover:bg-hover lg:hidden"
             >
               <Menu className="icon-size-300" />
-            </button>
-            <button
-              type="button"
-              aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-              aria-expanded={!collapsed}
-              onClick={() => setCollapsed((c) => !c)}
-              className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border text-muted-foreground hover:bg-hover lg:inline-flex"
-            >
-              {collapsed ? (
-                <PanelLeftOpen className="icon-size-300" />
-              ) : (
-                <PanelLeftClose className="icon-size-300" />
-              )}
             </button>
             <nav aria-label="Breadcrumb" className="truncate text-300 text-muted-foreground">
               Executive dashboard

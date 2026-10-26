@@ -1,10 +1,9 @@
 import { useState } from 'react';
-import { ChevronDown, LayoutDashboard } from 'lucide-react';
+import { ChevronDown, LayoutDashboard, PanelLeftClose } from 'lucide-react';
 
 import { brandLogos } from '@/brand/tokens';
 import { cn } from '@/lib/utils';
 
-import { BrandLogo } from './BrandLogo';
 import { adminPages, navCategories, type DashboardPage, type NavCategory } from './pages';
 import { UserCard } from './UserCard';
 import { useCanView } from './use-route';
@@ -15,6 +14,8 @@ interface SidebarProps {
   /** Icon-only rail on desktop. */
   collapsed?: boolean;
   onExpand?: () => void;
+  /** Shows the collapse/expand toggle inside the sidebar when provided. */
+  onToggle?: () => void;
 }
 
 function NavLink({
@@ -203,44 +204,57 @@ function CategoryGroup({
   );
 }
 
-export function Sidebar({ current, onNavigate, collapsed = false, onExpand }: SidebarProps) {
+export function Sidebar({ current, onNavigate, collapsed = false, onExpand, onToggle }: SidebarProps) {
   const showAdmin = useCanView(adminPages[0]);
 
   return (
     <div className="flex h-full flex-col overflow-hidden bg-card">
-      <div className={cn('pt-500 pb-300', collapsed ? 'flex justify-center px-300' : 'px-500')}>
-        {collapsed ? (
+      {collapsed ? (
+        <div className="flex justify-center pt-500 pb-300">
+          <button
+            type="button"
+            onClick={onToggle}
+            title="Toggle sidebar"
+            aria-label="Toggle sidebar"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-lg hover:bg-hover"
+          >
+            <img src={brandLogos.symbolColor} alt="" className="h-9 w-9 select-none" draggable={false} />
+          </button>
+        </div>
+      ) : (
+        <div className="flex items-center gap-300 px-400 pt-500 pb-300">
           <img
             src={brandLogos.symbolColor}
             alt="Red Barnet"
-            className="h-9 w-9 select-none"
+            className="h-9 w-9 shrink-0 select-none"
             draggable={false}
           />
-        ) : (
-          <BrandLogo className="-my-300" />
-        )}
-      </div>
-
-      <div
-        className={cn(
-          'mt-300 flex items-center gap-300 rounded-xl border border-border py-300',
-          collapsed ? 'mx-300 justify-center px-200' : 'mx-400 px-300'
-        )}
-      >
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent text-accent-foreground">
-          <LayoutDashboard className="icon-size-300" />
-        </span>
-        {!collapsed && (
-          <span className="min-w-0">
-            <span className="block truncate text-300 leading-300 font-black">
-              Executive dashboard
+          <div className="flex min-w-0 flex-1 items-center gap-300 rounded-xl border border-border px-300 py-300">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent text-accent-foreground">
+              <LayoutDashboard className="icon-size-300" />
             </span>
-            <span className="block truncate text-200 leading-200 font-medium text-muted-foreground">
-              Fundraising overview
+            <span className="min-w-0">
+              <span className="block truncate text-300 leading-300 font-black">
+                Executive dashboard
+              </span>
+              <span className="block truncate text-200 leading-200 font-medium text-muted-foreground">
+                Fundraising overview
+              </span>
             </span>
-          </span>
-        )}
-      </div>
+          </div>
+          {onToggle && (
+            <button
+              type="button"
+              onClick={onToggle}
+              title="Toggle sidebar"
+              aria-label="Toggle sidebar"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-hover"
+            >
+              <PanelLeftClose className="icon-size-300" />
+            </button>
+          )}
+        </div>
+      )}
 
       <nav
         aria-label="Dashboard pages"
