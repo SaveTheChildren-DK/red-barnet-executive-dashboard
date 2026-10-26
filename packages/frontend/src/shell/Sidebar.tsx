@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronDown, LayoutDashboard, PanelLeftClose } from 'lucide-react';
+import { ChevronDown, PanelLeftClose } from 'lucide-react';
 
 import { brandLogos } from '@/brand/tokens';
 import { cn } from '@/lib/utils';
@@ -229,10 +229,7 @@ export function Sidebar({ current, onNavigate, collapsed = false, onExpand, onTo
             className="h-9 w-9 shrink-0 select-none"
             draggable={false}
           />
-          <div className="flex min-w-0 flex-1 items-center gap-300 rounded-xl border border-border px-300 py-300">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent text-accent-foreground">
-              <LayoutDashboard className="icon-size-300" />
-            </span>
+          <div className="flex min-w-0 flex-1 items-center rounded-xl border border-border px-300 py-300">
             <span className="block truncate text-200 leading-200 font-black">Executive dashboard</span>
           </div>
           {onToggle && (
