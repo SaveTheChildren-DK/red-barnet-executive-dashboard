@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ChevronDown, LayoutDashboard, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 
 import { brandLogos } from '@/brand/tokens';
@@ -148,6 +149,7 @@ function CategoryGroup({
 }) {
   const containsCurrent = category.pages.some((p) => p.slug === current.slug);
   const [open, setOpen] = useState(true);
+  const [tipRect, setTipRect] = useState<DOMRect | null>(null);
   const Icon = category.icon;
   const panelId = `nav-${category.id}`;
 
@@ -156,9 +158,12 @@ function CategoryGroup({
       <li>
         <button
           type="button"
-          title={category.title}
           aria-label={category.title}
           onClick={onExpand}
+          onMouseEnter={(e) => setTipRect(e.currentTarget.getBoundingClientRect())}
+          onMouseLeave={() => setTipRect(null)}
+          onFocus={(e) => setTipRect(e.currentTarget.getBoundingClientRect())}
+          onBlur={() => setTipRect(null)}
           className={cn(
             'flex w-full items-center justify-center rounded-lg px-300 py-300 transition-colors hover:bg-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
             containsCurrent ? 'text-foreground' : 'text-muted-foreground'
@@ -166,6 +171,20 @@ function CategoryGroup({
         >
           <Icon className="icon-size-300 shrink-0" />
         </button>
+        {tipRect &&
+          createPortal(
+            <div
+              role="tooltip"
+              style={{ top: tipRect.top + tipRect.height / 2, left: tipRect.right + 12 }}
+              className="pointer-events-none fixed z-50 -translate-y-1/2 rounded-lg border border-border bg-card px-300 py-200 text-200 leading-200 font-bold whitespace-nowrap text-foreground               shadow-lg"
+            >              <span
+                aria-hidden
+                className="absolute top-1/2 -left-100 h-200 w-200 -translate-y-1/2 rotate-45 border-b border-l border-border bg-card"
+              />
+              {category.title}
+            </div>,
+            document.body
+          )}
       </li>
     );
   }
