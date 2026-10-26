@@ -253,14 +253,6 @@ export function Sidebar({ current, onNavigate, collapsed = false, onExpand, onTo
         aria-label="Dashboard pages"
         className={cn('mt-600 flex-1 overflow-y-auto', collapsed ? 'px-300' : 'px-400')}
       >
-        <p
-          className={cn(
-            'mb-200 px-300 text-200 font-medium tracking-wider text-muted-foreground uppercase',
-            collapsed && 'sr-only'
-          )}
-        >
-          Fundraising
-        </p>
         <ul className="flex flex-col gap-100">
           {navCategories.map((category) => (
             <CategoryGroup
