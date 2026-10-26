@@ -7,9 +7,10 @@ description: Red Barnet brand identity (colors, Oswald/Lato fonts, logos, icons,
 
 Read `BRAND_GUIDELINES.md` at the repo root before any UI work. Key rules:
 
-- Headlines: **Oswald** Medium (`font-heading`). All other text: **Lato** (`font-body`). Use SemiBold for navigation and table headers. Inter (`font-data`) is an optional exception for tables and dense data visuals only. Arial only as technical fallback.
+- Headlines: **Oswald** Medium (`font-heading`). All other text: **Lato** (`font-body`). Use SemiBold for navigation and table headers. Inter (`font-data`) is the default for data labels in data visualisations (values, axis labels, legends) and for tables and dense numeric visuals; never for headlines, navigation or body text. Arial only as technical fallback.
 - Red `#DA291C` (`rb-red`) must dominate; black, white, biscuit, dark grey support it.
 - Charts use `chartPalette` from `packages/frontend/src/brand/tokens.ts` (red first, then the secondary colors including green, purple and pink).
+- Secondary colors may use their accent tones: Lighter 80 %, Lighter 60 %, Lighter 40 %, Darker 25 % and Darker 50 % (`accentTints` in `tokens.ts`).
 - No large amounts of white text on red.
 - Logos live in `packages/frontend/public/brand/logos/`; use the full logo only, never alter or split it, pick the variant by background.
 - Use tokens from `packages/frontend/src/brand/brand.css` (`bg-rb-red`, `text-rb-black`, …) instead of hard-coded hex values.
