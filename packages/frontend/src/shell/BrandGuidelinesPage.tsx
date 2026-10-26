@@ -149,14 +149,6 @@ export function BrandGuidelinesPage() {
             </ul>
           </div>
         </div>
-        <div className="mt-600 rounded-xl bg-muted p-400">
-          <h3 className="text-400 leading-400 font-bold">Optional data font: Inter</h3>
-          <p className="mt-100 text-300 text-muted-foreground">
-            Lato stays the default. Inter may be used for tables and dense data visuals only (class
-            font-data). Never for headlines, navigation or body text.
-          </p>
-          <p className="font-data mt-300 text-400 font-medium">Inter: Denmark 12 480 · 4 215 300 · +8,4 %</p>
-        </div>
         <p className="mt-400 text-300 text-muted-foreground">
           Weights in use: Lato Black for table headers, labels and the active navigation item, Bold
           for other navigation, SemiBold for table cells, Medium for secondary text, Oswald
@@ -166,7 +158,65 @@ export function BrandGuidelinesPage() {
         </p>
       </Section>
 
+      <Section
+        title="Inter"
+        intro="A data font for tables and dense numeric visuals. Lato stays the default for everything else."
+      >
+        <div className="grid gap-600 lg:grid-cols-2">
+          <div>
+            <h3 className="text-400 leading-400 font-bold">Data font: Inter</h3>
+            <p className="mt-100 mb-300 text-300 text-muted-foreground">
+              Use Inter only in tables and dense data visuals (class font-data). Never for headlines,
+              navigation or body text.
+            </p>
+            <p className="font-data text-500 font-medium">Denmark 12 480 · 4 215 300 · +8,4 %</p>
+          </div>
+          <div>
+            <h3 className="text-400 leading-400 font-bold">Weights</h3>
+            <ul className="mt-100 flex flex-col gap-100 font-data text-400">
+              {[
+                ['Bold 700', 700],
+                ['SemiBold 600', 600],
+                ['Medium 500', 500],
+                ['Regular 400', 400],
+              ].map(([label, weight]) => (
+                <li key={label} style={{ fontWeight: weight }}>
+                  {label}: 12 480 · 4 215 300
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+        <div className="mt-600 overflow-x-auto rounded-xl border border-border">
+          <table className="font-data w-full text-300 tabular-nums">
+            <thead className="bg-muted text-muted-foreground">
+              <tr>
+                <th className="px-400 py-200 text-left font-semibold">Month</th>
+                <th className="px-400 py-200 text-right font-semibold">Regular donors</th>
+                <th className="px-400 py-200 text-right font-semibold">Revenue</th>
+                <th className="px-400 py-200 text-right font-semibold">Change</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[
+                ['Aug 2026', '81 612', 'DKK 4 215 300', '+1,4 %'],
+                ['Sep 2026', '82 140', 'DKK 4 302 800', '+0,6 %'],
+                ['Oct 2026', '83 184', 'DKK 4 418 150', '+1,3 %'],
+              ].map((row) => (
+                <tr key={row[0]} className="border-t border-border">
+                  <td className="px-400 py-200 text-left font-medium">{row[0]}</td>
+                  <td className="px-400 py-200 text-right">{row[1]}</td>
+                  <td className="px-400 py-200 text-right">{row[2]}</td>
+                  <td className="px-400 py-200 text-right font-semibold">{row[3]}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Section>
+
       <Section title="Do and don't">
+
         <div className="grid gap-400 md:grid-cols-2">
           <ul className="list-disc space-y-100 pl-500 text-300">
             <li>Keep red dominant in every screen.</li>
