@@ -141,7 +141,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
                     <div
                       id="page-description"
                       role="tooltip"
-                      className="invisible absolute top-full left-0 z-20 mt-200 w-72 rounded-lg border border-border bg-card px-300 py-200 text-300 leading-300 font-medium text-muted-foreground opacity-0 shadow-lg transition-all duration-150 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 translate-y-1"
+                      className="invisible absolute top-1/2 left-full z-20 ml-200 w-72 -translate-y-1/2 rounded-lg border border-border bg-card px-300 py-200 text-300 leading-300 font-medium text-muted-foreground opacity-0 shadow-lg transition-all duration-150 group-focus-within:visible group-focus-within:translate-x-0 group-focus-within:opacity-100 group-hover:visible group-hover:translate-x-0 group-hover:opacity-100 -translate-x-1"
                     >
                       {page.description}
                     </div>
