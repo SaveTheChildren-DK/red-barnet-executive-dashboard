@@ -30,6 +30,7 @@ function NavLink({
   collapsed?: boolean;
 }) {
   const visible = useCanView(page);
+  const [tipRect, setTipRect] = useState<DOMRect | null>(null);
   if (!visible) return null;
   const Icon = page.icon;
 
@@ -39,9 +40,13 @@ function NavLink({
         href={`#/${page.slug}`}
         onClick={onNavigate}
         aria-current={active ? 'page' : undefined}
-        title={collapsed ? page.title : undefined}
+        aria-label={collapsed ? page.title : undefined}
+        onMouseEnter={(e) => setTipRect(e.currentTarget.getBoundingClientRect())}
+        onMouseLeave={() => setTipRect(null)}
+        onFocus={(e) => setTipRect(e.currentTarget.getBoundingClientRect())}
+        onBlur={() => setTipRect(null)}
         className={cn(
-          'group relative flex items-center gap-300 rounded-lg px-300 py-300 text-300 leading-300 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+          'relative flex items-center gap-300 rounded-lg px-300 py-300 text-300 leading-300 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
           collapsed && 'justify-center',
           active
             ? 'bg-accent font-black text-accent-foreground'
@@ -57,6 +62,22 @@ function NavLink({
         <Icon className="icon-size-300 shrink-0" />
         <span className={cn('truncate', collapsed && 'sr-only')}>{page.title}</span>
       </a>
+      {collapsed &&
+        tipRect &&
+        createPortal(
+          <div
+            role="tooltip"
+            style={{ top: tipRect.top + tipRect.height / 2, left: tipRect.right + 12 }}
+            className="pointer-events-none fixed z-50 -translate-y-1/2 rounded-lg border border-border bg-card px-300 py-200 text-200 leading-200 font-bold whitespace-nowrap text-foreground shadow-lg"
+          >
+            <span
+              aria-hidden
+              className="absolute top-1/2 -left-100 h-200 w-200 -translate-y-1/2 rotate-45 border-b border-l border-border bg-card"
+            />
+            {page.title}
+          </div>,
+          document.body
+        )}
     </li>
   );
 }
