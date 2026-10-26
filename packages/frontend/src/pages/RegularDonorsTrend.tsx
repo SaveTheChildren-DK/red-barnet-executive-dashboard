@@ -107,7 +107,7 @@ export function RegularDonorsTrend() {
         </div>
       </div>
 
-      <div className="relative mt-500 min-h-[400px]">
+      <div className="relative mt-200 min-h-[400px]">
         {trend.status === 'loading' && <LoadingVisual />}
         {trend.status === 'error' && (
           <p role="alert" className="text-300 font-bold text-primary">

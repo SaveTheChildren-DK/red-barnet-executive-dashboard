@@ -114,7 +114,7 @@ export function DonorsBarChart({ points }: { points: MonthPoint[] }) {
 
   return (
     <div ref={ref} className="w-full">
-      <div className="mb-200 flex justify-end">
+      <div className="mb-200 flex justify-center">
         <div role="group" aria-label="Comparison" className="inline-flex gap-200 self-start">
           {comparisonOptions.map((c) => (
             <button
