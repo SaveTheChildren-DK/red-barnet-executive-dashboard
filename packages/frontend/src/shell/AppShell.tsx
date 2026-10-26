@@ -4,15 +4,46 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
 import { pageContent } from '../pages';
+import { findCategory, type DashboardPage, type NavCategory } from './pages';
 import { BrandGuidelinesPage } from './BrandGuidelinesPage';
 import { Sidebar } from './Sidebar';
 import { ThemeToggle } from './ThemeToggle';
 import { useCurrentPage } from './use-route';
 
+/** Page navigator for the current section, shown to the right of the page title. */
+function SectionNav({ category, current }: { category: NavCategory; current: DashboardPage }) {
+  return (
+    <nav
+      aria-label={`${category.title} pages`}
+      className="inline-flex rounded-lg border border-border bg-muted p-100"
+    >
+      {category.pages.map((page) => {
+        const active = page.slug === current.slug;
+        return (
+          <a
+            key={page.slug}
+            href={`#/${page.slug}`}
+            aria-current={active ? 'page' : undefined}
+            className={cn(
+              'rounded-md px-300 py-200 text-300 leading-300 whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+              active
+                ? 'bg-card font-black text-foreground shadow-sm'
+                : 'font-bold text-muted-foreground hover:text-foreground'
+            )}
+          >
+            {page.title}
+          </a>
+        );
+      })}
+    </nav>
+  );
+}
+
 /** App frame: left navigation, top bar and a blank canvas for each page. */
 export function AppShell({ children }: { children?: ReactNode }) {
   const page = useCurrentPage();
   const Content = pageContent[page.slug];
+  const category = findCategory(page.slug);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
 
@@ -31,7 +62,6 @@ export function AppShell({ children }: { children?: ReactNode }) {
         <Sidebar
           current={page}
           collapsed={collapsed}
-          onExpand={() => setCollapsed(false)}
           onToggle={() => setCollapsed((c) => !c)}
         />
       </aside>
@@ -85,12 +115,17 @@ export function AppShell({ children }: { children?: ReactNode }) {
 
         <main className="min-h-0 flex-1 overflow-y-auto px-400 py-600 lg:px-800 lg:py-700">
           <div className="mx-auto max-w-[1400px]">
-            <h1 className="text-hero-800 leading-hero-800 font-semibold tracking-wide uppercase">
-              {page.title}
-            </h1>
-            <p className="mt-100 text-400 leading-400 font-medium text-muted-foreground">
-              {page.description}
-            </p>
+            <div className="flex flex-wrap items-end justify-between gap-300">
+              <div className="min-w-0">
+                <h1 className="text-hero-800 leading-hero-800 font-semibold tracking-wide uppercase">
+                  {page.title}
+                </h1>
+                <p className="mt-100 text-400 leading-400 font-medium text-muted-foreground">
+                  {page.description}
+                </p>
+              </div>
+              {category && <SectionNav category={category} current={page} />}
+            </div>
             {page.slug === 'brand-guidelines' ? (
               <BrandGuidelinesPage />
             ) : (

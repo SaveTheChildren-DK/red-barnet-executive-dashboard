@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronDown, LayoutDashboard, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { LayoutDashboard, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 
 import { brandLogos } from '@/brand/tokens';
 import { cn } from '@/lib/utils';
@@ -14,7 +14,6 @@ interface SidebarProps {
   onNavigate?: () => void;
   /** Icon-only rail on desktop. */
   collapsed?: boolean;
-  onExpand?: () => void;
   /** Shows the collapse/expand toggle inside the sidebar when provided. */
   onToggle?: () => void;
 }
@@ -100,130 +99,68 @@ function NavGroup({
   );
 }
 
-function SubLink({
-  page,
-  active,
-  onNavigate,
-}: {
-  page: DashboardPage;
-  active: boolean;
-  onNavigate?: () => void;
-}) {
-  return (
-    <li>
-      <a
-        href={`#/${page.slug}`}
-        onClick={onNavigate}
-        aria-current={active ? 'page' : undefined}
-        className={cn(
-          'relative flex items-center rounded-lg py-200 pr-300 pl-300 text-300 leading-300 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
-          active
-            ? 'bg-accent font-bold text-accent-foreground'
-            : 'font-semibold text-muted-foreground hover:bg-hover hover:text-foreground'
-        )}
-      >
-        {active && (
-          <span
-            aria-hidden
-            className="absolute top-200 bottom-200 -left-300 w-100 rounded-full bg-primary"
-          />
-        )}
-        <span className="truncate">{page.title}</span>
-      </a>
-    </li>
-  );
-}
-
+/** A section links straight to its first page; its pages are chosen in the section navigator. */
 function CategoryGroup({
   category,
   current,
   onNavigate,
   collapsed,
-  onExpand,
 }: {
   category: NavCategory;
   current: DashboardPage;
   onNavigate?: () => void;
   collapsed?: boolean;
-  onExpand?: () => void;
 }) {
   const containsCurrent = category.pages.some((p) => p.slug === current.slug);
-  const [open, setOpen] = useState(true);
   const [tipRect, setTipRect] = useState<DOMRect | null>(null);
   const Icon = category.icon;
-  const panelId = `nav-${category.id}`;
-
-  if (collapsed) {
-    return (
-      <li>
-        <button
-          type="button"
-          aria-label={category.title}
-          onClick={onExpand}
-          onMouseEnter={(e) => setTipRect(e.currentTarget.getBoundingClientRect())}
-          onMouseLeave={() => setTipRect(null)}
-          onFocus={(e) => setTipRect(e.currentTarget.getBoundingClientRect())}
-          onBlur={() => setTipRect(null)}
-          className={cn(
-            'flex w-full items-center justify-center rounded-lg px-300 py-300 transition-colors hover:bg-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
-            containsCurrent ? 'text-foreground' : 'text-muted-foreground'
-          )}
-        >
-          <Icon className="icon-size-300 shrink-0" />
-        </button>
-        {tipRect &&
-          createPortal(
-            <div
-              role="tooltip"
-              style={{ top: tipRect.top + tipRect.height / 2, left: tipRect.right + 12 }}
-              className="pointer-events-none fixed z-50 -translate-y-1/2 rounded-lg border border-border bg-card px-300 py-200 text-200 leading-200 font-bold whitespace-nowrap text-foreground               shadow-lg"
-            >              <span
-                aria-hidden
-                className="absolute top-1/2 -left-100 h-200 w-200 -translate-y-1/2 rotate-45 border-b border-l border-border bg-card"
-              />
-              {category.title}
-            </div>,
-            document.body
-          )}
-      </li>
-    );
-  }
 
   return (
     <li>
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls={panelId}
-        onClick={() => setOpen((o) => !o)}
+      <a
+        href={`#/${category.pages[0].slug}`}
+        onClick={onNavigate}
+        aria-current={containsCurrent ? 'page' : undefined}
+        aria-label={collapsed ? category.title : undefined}
+        onMouseEnter={(e) => setTipRect(e.currentTarget.getBoundingClientRect())}
+        onMouseLeave={() => setTipRect(null)}
+        onFocus={(e) => setTipRect(e.currentTarget.getBoundingClientRect())}
+        onBlur={() => setTipRect(null)}
         className={cn(
-          'flex w-full items-center gap-300 rounded-lg px-300 py-300 text-300 leading-300 font-bold transition-colors hover:bg-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
-          containsCurrent ? 'text-foreground' : 'text-muted-foreground'
+          'relative flex items-center gap-300 rounded-lg px-300 py-300 text-300 leading-300 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+          collapsed && 'justify-center',
+          containsCurrent
+            ? 'bg-accent font-black text-accent-foreground'
+            : 'font-bold text-muted-foreground hover:bg-hover hover:text-foreground'
         )}
       >
+        {containsCurrent && (
+          <span aria-hidden className="absolute top-200 bottom-200 left-0 w-100 rounded-full bg-primary" />
+        )}
         <Icon className="icon-size-300 shrink-0" />
-        <span className="flex-1 truncate text-left">{category.title}</span>
-        <ChevronDown
-          className={cn('icon-size-300 shrink-0 transition-transform', !open && '-rotate-90')}
-        />
-      </button>
-      {open && (
-        <ul id={panelId} className="mt-100 ml-500 flex flex-col gap-100 border-l border-border pl-300">
-          {category.pages.map((page) => (
-            <SubLink
-              key={page.slug}
-              page={page}
-              active={page.slug === current.slug}
-              onNavigate={onNavigate}
+        <span className={cn('truncate', collapsed && 'sr-only')}>{category.title}</span>
+      </a>
+      {collapsed &&
+        tipRect &&
+        createPortal(
+          <div
+            role="tooltip"
+            style={{ top: tipRect.top + tipRect.height / 2, left: tipRect.right + 12 }}
+            className="pointer-events-none fixed z-50 -translate-y-1/2 rounded-lg border border-border bg-card px-300 py-200 text-200 leading-200 font-bold whitespace-nowrap text-foreground shadow-lg"
+          >
+            <span
+              aria-hidden
+              className="absolute top-1/2 -left-100 h-200 w-200 -translate-y-1/2 rotate-45 border-b border-l border-border bg-card"
             />
-          ))}
-        </ul>
-      )}
+            {category.title}
+          </div>,
+          document.body
+        )}
     </li>
   );
 }
 
-export function Sidebar({ current, onNavigate, collapsed = false, onExpand, onToggle }: SidebarProps) {
+export function Sidebar({ current, onNavigate, collapsed = false, onToggle }: SidebarProps) {
   const showAdmin = useCanView(adminPages[0]);
 
   return (
@@ -289,7 +226,6 @@ export function Sidebar({ current, onNavigate, collapsed = false, onExpand, onTo
               current={current}
               onNavigate={onNavigate}
               collapsed={collapsed}
-              onExpand={onExpand}
             />
           ))}
         </ul>
