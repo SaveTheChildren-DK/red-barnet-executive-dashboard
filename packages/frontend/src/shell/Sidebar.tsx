@@ -198,7 +198,7 @@ export function Sidebar({ current, onNavigate, collapsed = false, onToggle }: Si
             <img
               src={brandLogos.symbolColor}
               alt=""
-              className="h-9 w-9 select-none transition-all duration-200 group-hover:scale-75 group-hover:opacity-0"
+              className="h-9 w-9 select-none transition-all duration-200 group-hover:scale-75 group-hover:opacity-0 dark:brightness-0 dark:invert"
               draggable={false}
             />
             <PanelLeftOpen
