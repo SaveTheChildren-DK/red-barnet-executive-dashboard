@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { brandColors, brandLogos } from '@/brand/tokens';
+import { accentTints, brandColors, brandLogos } from '@/brand/tokens';
 
 interface Swatch {
   name: string;
@@ -8,10 +8,19 @@ interface Swatch {
   hex: string;
   note?: string;
   light?: boolean;
+  accents?: boolean;
+}
+
+function isLightHex(hex: string) {
+  const n = parseInt(hex.slice(1), 16);
+  const r = (n >> 16) & 255;
+  const g = (n >> 8) & 255;
+  const b = n & 255;
+  return 0.299 * r + 0.587 * g + 0.114 * b > 150;
 }
 
 const primary: Swatch[] = [
-  { name: 'Red', token: 'rb-red', hex: brandColors.primary.red, note: 'Dominant brand color' },
+  { name: 'Red', token: 'rb-red', hex: brandColors.primary.red, note: 'Dominant brand color', accents: true },
   { name: 'White', token: 'rb-white', hex: brandColors.primary.white, light: true },
   { name: 'Black', token: 'rb-black', hex: brandColors.primary.black, note: 'Limited use' },
 ];
@@ -23,14 +32,14 @@ const digital: Swatch[] = [
 ];
 
 const secondary: Swatch[] = [
-  { name: 'Biscuit', token: 'rb-biscuit', hex: brandColors.secondary.biscuit, light: true },
-  { name: 'Plum', token: 'rb-plum', hex: brandColors.secondary.plum },
-  { name: 'Orange', token: 'rb-orange', hex: brandColors.secondary.orange },
-  { name: 'Mustard', token: 'rb-mustard', hex: brandColors.secondary.mustard, light: true },
-  { name: 'Teal', token: 'rb-teal', hex: brandColors.secondary.teal },
-  { name: 'Green', token: 'rb-green', hex: brandColors.secondary.green, light: true },
-  { name: 'Pink', token: 'rb-pink', hex: brandColors.secondary.pink, light: true },
-  { name: 'Purple', token: 'rb-purple', hex: brandColors.secondary.purple, light: true },
+  { name: 'Biscuit', token: 'rb-biscuit', hex: brandColors.secondary.biscuit, light: true, accents: true },
+  { name: 'Plum', token: 'rb-plum', hex: brandColors.secondary.plum, accents: true },
+  { name: 'Orange', token: 'rb-orange', hex: brandColors.secondary.orange, accents: true },
+  { name: 'Mustard', token: 'rb-mustard', hex: brandColors.secondary.mustard, light: true, accents: true },
+  { name: 'Teal', token: 'rb-teal', hex: brandColors.secondary.teal, accents: true },
+  { name: 'Green', token: 'rb-green', hex: brandColors.secondary.green, light: true, accents: true },
+  { name: 'Pink', token: 'rb-pink', hex: brandColors.secondary.pink, light: true, accents: true },
+  { name: 'Purple', token: 'rb-purple', hex: brandColors.secondary.purple, light: true, accents: true },
 ];
 
 const logos = [
@@ -57,12 +66,26 @@ function SwatchGroup({ title, note, swatches }: { title: string; note?: string; 
       {note && <p className="mt-100 mb-300 text-300 text-muted-foreground">{note}</p>}
       <div className="grid grid-cols-2 gap-300 sm:grid-cols-3 lg:grid-cols-5">
         {swatches.map((s) => (
-          <div key={s.token} className="overflow-hidden rounded-xl border border-border">
+          <div key={s.token} className="group overflow-hidden rounded-xl border border-border">
             <div
-              className="flex h-20 items-end p-300 text-200 font-bold"
+              className="relative flex h-20 items-end p-300 text-200 font-bold"
               style={{ backgroundColor: s.hex, color: s.light ? '#222221' : '#ffffff' }}
             >
               {s.name}
+              {s.accents && (
+                <div className="absolute inset-0 flex flex-col opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+                  {accentTints(s.hex).map((t) => (
+                    <div
+                      key={t.label}
+                      className="flex flex-1 items-center justify-between px-300 text-200 font-bold"
+                      style={{ backgroundColor: t.hex, color: isLightHex(t.hex) ? '#222221' : '#ffffff' }}
+                    >
+                      <span>{t.label}</span>
+                      <span className="font-data tabular-nums">{t.hex}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
             <div className="p-300 text-200">
               <p className="font-bold uppercase">{s.hex}</p>

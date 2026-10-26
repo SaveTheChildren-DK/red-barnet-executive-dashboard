@@ -52,3 +52,24 @@ export const brandLogos = {
   whiteNegative: '/brand/logos/red-barnet-horizontal-white.png',
   symbolColor: '/brand/logos/red-barnet-symbol-color.png',
 } as const;
+
+/** Accent tones of a brand colour: "lighter" mixes towards white, "darker" towards black. */
+export const accentTones = [
+  { label: 'Lighter 80 %', mix: 'white', amount: 0.8 },
+  { label: 'Lighter 60 %', mix: 'white', amount: 0.6 },
+  { label: 'Lighter 40 %', mix: 'white', amount: 0.4 },
+  { label: 'Darker 25 %', mix: 'black', amount: 0.25 },
+  { label: 'Darker 50 %', mix: 'black', amount: 0.5 },
+] as const;
+
+export function accentTints(hex: string) {
+  const n = parseInt(hex.slice(1), 16);
+  const channels = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  return accentTones.map((tone) => {
+    const target = tone.mix === 'white' ? 255 : 0;
+    const hexOut = channels
+      .map((c) => Math.round(c + (target - c) * tone.amount).toString(16).padStart(2, '0'))
+      .join('');
+    return { label: tone.label, hex: `#${hexOut.toUpperCase()}` };
+  });
+}
