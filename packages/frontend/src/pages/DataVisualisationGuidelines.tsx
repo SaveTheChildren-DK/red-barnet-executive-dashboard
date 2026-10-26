@@ -6,6 +6,13 @@ const rules = [
       'Decimals and percentages use a comma, for example 11,4 %.',
     ],
   },
+  {
+    title: 'Data labels',
+    items: [
+      'Data labels use Inter (font-data): values on charts, axis labels and legends.',
+      'Titles, text and navigation stay in Lato.',
+    ],
+  },
 ];
 
 export function DataVisualisationGuidelines() {

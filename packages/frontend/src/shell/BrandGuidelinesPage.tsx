@@ -148,6 +148,13 @@ export function BrandGuidelinesPage() {
           note="Reports, navigation, tables, charts and infographics. Use in a supporting role."
           swatches={secondary}
         />
+        <div className="mt-500 rounded-xl border border-border p-300 text-300">
+          <p className="font-bold">Accent tones</p>
+          <p className="mt-100 text-muted-foreground">
+            Each secondary color may also be used in five accent tones: Lighter 80 %, Lighter 60 %, Lighter 40 %,
+            Darker 25 % and Darker 50 %. Hover a secondary color above to see its accents.
+          </p>
+        </div>
       </Section>
 
       <Section title="Typography">
@@ -186,14 +193,14 @@ export function BrandGuidelinesPage() {
 
       <Section
         title="Inter"
-        intro="A data font for tables and dense numeric visuals. Lato stays the default for everything else."
+        intro="The default font for data labels in data visualisations (values, axis labels and legends). Lato stays the default for everything else."
       >
         <div className="grid gap-600 lg:grid-cols-2">
           <div>
-            <h3 className="text-400 leading-400 font-bold">Data font: Inter</h3>
+            <h3 className="text-400 leading-400 font-bold">Data labels: Inter</h3>
             <p className="mt-100 mb-300 text-300 text-muted-foreground">
-              Use Inter only in tables and dense data visuals (class font-data). Never for headlines,
-              navigation or body text.
+              Use Inter for data labels in charts, and in tables and dense numeric visuals (class font-data).
+              Never for headlines, navigation or body text.
             </p>
             <p className="font-data text-500 font-medium">Denmark 12 480 · 4 215 300 · +8,4 %</p>
           </div>
