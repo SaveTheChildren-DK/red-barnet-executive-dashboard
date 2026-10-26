@@ -25,7 +25,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
       <aside
         className={cn(
           'hidden shrink-0 border-r border-border transition-[width] duration-200 lg:block',
-          collapsed ? 'lg:w-20' : 'lg:w-64'
+          collapsed ? 'lg:w-20' : 'lg:w-80'
         )}
       >
         <Sidebar
