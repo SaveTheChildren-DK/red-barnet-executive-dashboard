@@ -178,7 +178,7 @@ export function DonorsBarChart({
             const isCompared = i === count - 2 || (lastYear !== undefined && i === count - 13);
             const top = scaleY(p.value);
             const fill = isCurrent
-              ? 'fill-primary'
+              ? 'fill-primary dark:fill-rb-mustard'
               : isHighlighted(i)
                 ? 'fill-rb-plum'
                 : 'fill-rb-light-grey';
