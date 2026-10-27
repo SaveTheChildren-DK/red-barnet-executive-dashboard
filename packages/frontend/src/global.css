@@ -170,6 +170,9 @@
     /* Biscuit tones are light-mode only; neutral greys replace them in dark mode */
     --color-rb-biscuit: #3a3a3a;
     --color-rb-biscuit-25: #2e2e2e;
+
+    /* Plum is too dark on charcoal; a lighter tone keeps highlights legible */
+    --color-rb-plum: #c4553f;
   }
 }
 @layer base {
