@@ -59,11 +59,11 @@ export function DonorsLineChart({
       encoding: {
         ...base.encoding,
         x: { ...base.encoding.x, axis: { ...base.encoding.x.axis, ...axisByRange[range] } },
-        // A single series needs no legend.
-        color: { ...base.encoding.color, legend: series.length > 1 ? base.encoding.color.legend : null },
+        // The series toggle buttons already colour-code the lines, so no chart legend.
+        color: { ...base.encoding.color, legend: null },
       },
     } as VisualizationSpec;
-  }, [range, series.length]);
+  }, [range]);
 
   return (
     <VegaVisual
@@ -72,7 +72,6 @@ export function DonorsLineChart({
       theme={theme}
       configVegaLite={{
         axis: { labelFont: brandFonts.data, labelFontWeight: 500 },
-        legend: { labelFont: brandFonts.data, labelFontWeight: 500 },
       }}
       style={{ height: 400 }}
     />
