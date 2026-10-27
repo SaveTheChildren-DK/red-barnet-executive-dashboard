@@ -3,9 +3,45 @@ import { useEffect, useRef, useState } from 'react';
 import { formatCompact, formatNumber, formatPercent } from './format';
 import type { MonthPoint } from './use-regular-donors-trend';
 
-type Comparison = 'YoY' | 'MoM';
+export type Comparison = 'YoY' | 'MoM';
 
 const comparisonOptions: readonly Comparison[] = ['YoY', 'MoM'];
+
+/** Pick one comparison at a time; clicking the selected one clears it. */
+export function ComparisonToggle({
+  points,
+  value,
+  onChange,
+}: {
+  points: MonthPoint[];
+  value: Comparison | null;
+  onChange: (comparison: Comparison | null) => void;
+}) {
+  const count = points.length;
+  const hasLastYear = count >= 13;
+  const hasPrevious = count >= 2;
+
+  return (
+    <div role="group" aria-label="Comparison" className="inline-flex gap-200">
+      {comparisonOptions.map((c) => (
+        <button
+          key={c}
+          type="button"
+          aria-pressed={value === c}
+          disabled={c === 'YoY' ? !hasLastYear : !hasPrevious}
+          onClick={() => onChange(value === c ? null : c)}
+          className={`inline-flex items-center rounded-lg border px-300 py-100 text-300 leading-300 font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-40 ${
+            value === c
+              ? 'border-rb-plum bg-rb-plum text-white'
+              : 'border-border text-muted-foreground hover:text-foreground'
+          }`}
+        >
+          {c}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -93,9 +129,14 @@ function Bracket({ label, delta, x1, x2, y, drop1, drop2, pill = 'center' }: Bra
 }
 
 /** Bars for the last 13 months, with year-over-year and month-over-month comparisons. Numbers use Inter. */
-export function DonorsBarChart({ points }: { points: MonthPoint[] }) {
+export function DonorsBarChart({
+  points,
+  selected,
+}: {
+  points: MonthPoint[];
+  selected: Comparison | null;
+}) {
   const { ref, width } = useWidth();
-  const [selected, setSelected] = useState<Comparison | null>(null);
   const shown = { YoY: selected === 'YoY', MoM: selected === 'MoM' };
   const count = points.length;
   const current = points[count - 1];
@@ -114,26 +155,6 @@ export function DonorsBarChart({ points }: { points: MonthPoint[] }) {
 
   return (
     <div ref={ref} className="w-full">
-      <div className="mb-200 flex justify-center">
-        <div role="group" aria-label="Comparison" className="inline-flex gap-200 self-start">
-          {comparisonOptions.map((c) => (
-            <button
-              key={c}
-              type="button"
-              aria-pressed={shown[c]}
-              disabled={c === 'YoY' ? !lastYear : !previous}
-              onClick={() => setSelected((s) => (s === c ? null : c))}
-              className={`inline-flex items-center rounded-lg border px-300 py-100 text-300 leading-300 font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-40 ${
-                shown[c]
-                  ? 'border-rb-plum bg-rb-plum text-white'
-                  : 'border-border text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              {c}
-            </button>
-          ))}
-        </div>
-      </div>
       {width > 0 && count > 0 && (
         <svg
           width={width}

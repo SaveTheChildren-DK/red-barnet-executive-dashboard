@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import { cn } from '@/lib/utils';
 
-import { DonorsBarChart } from './DonorsBarChart';
+import { type Comparison, ComparisonToggle, DonorsBarChart } from './DonorsBarChart';
 import { DonorsLineChart, type LineSeries } from './DonorsLineChart';
 import { LoadingVisual } from './LoadingVisual';
 import { trendRanges, useRegularDonorsTrend, type TrendRange } from './use-regular-donors-trend';
@@ -86,6 +86,7 @@ function SeriesToggle({
 export function RegularDonorsTrend() {
   const [range, setRange] = useState<TrendRange>('13m');
   const [series, setSeries] = useState<readonly LineSeries[]>(['Regular Donors']);
+  const [comparison, setComparison] = useState<Comparison | null>(null);
   const trend = useRegularDonorsTrend(range);
 
   return (
@@ -102,6 +103,9 @@ export function RegularDonorsTrend() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-300">
+          {range === '13m' && trend.status === 'success' && (
+            <ComparisonToggle points={trend.points} value={comparison} onChange={setComparison} />
+          )}
           {range !== '13m' && <SeriesToggle value={series} onChange={setSeries} />}
           <RangeToggle value={range} onChange={setRange} />
         </div>
@@ -116,7 +120,7 @@ export function RegularDonorsTrend() {
         )}
         {trend.status === 'success' &&
           (range === '13m' ? (
-            <DonorsBarChart points={trend.points} />
+            <DonorsBarChart points={trend.points} selected={comparison} />
           ) : (
             <DonorsLineChart points={trend.points} range={range} series={series} />
           ))}
