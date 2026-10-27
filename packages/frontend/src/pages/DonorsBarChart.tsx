@@ -47,7 +47,7 @@ const height = 400;
 const marginX = 16;
 const barsTop = 100;
 /** Bars start at this value rather than zero, to make growth easier to see. */
-const axisMin = 20000;
+const axisMin = 40000;
 const baseline = height - 48;
 const bracketY = 30;
 const pillHeight = 26;
