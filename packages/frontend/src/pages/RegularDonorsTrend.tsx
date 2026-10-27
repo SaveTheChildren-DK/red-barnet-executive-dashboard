@@ -96,14 +96,15 @@ export function RegularDonorsTrend() {
       : 'Active regular donors at the end of each month.';
 
   return (
-    <section aria-label="Regular donors development" className="@container">
+    <section aria-label="Regular donors development">
       <div className="flex items-start justify-between gap-300">
-        <div className="min-w-0">
+        <div className="@container min-w-0 flex-1">
           <div className="flex items-center gap-200">
             <h2 className="font-heading text-500 leading-500 font-semibold tracking-wide uppercase">
               Development of regular donors
             </h2>
-            <div className="group relative @xl:hidden">
+            <div className="group relative @lg:hidden">
+
               <button
                 type="button"
                 aria-label="About development of regular donors"
@@ -121,7 +122,7 @@ export function RegularDonorsTrend() {
               </div>
             </div>
           </div>
-          <p className="mt-100 hidden text-300 leading-300 font-medium text-muted-foreground @xl:block">
+          <p className="mt-100 hidden text-300 leading-300 font-medium text-muted-foreground @lg:block">
             {description}
           </p>
         </div>

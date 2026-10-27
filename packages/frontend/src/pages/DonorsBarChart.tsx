@@ -237,7 +237,7 @@ export function DonorsBarChart({
               label="YoY"
               delta={formatDelta(current.value, lastYear.value)}
               x1={cx(0)}
-              x2={cx(count - 1) + barWidth * 0.28}
+              x2={cx(count - 1)}
               y={bracketY}
               drop1={labelTop(0)}
               drop2={labelTop(count - 1)}
@@ -249,7 +249,7 @@ export function DonorsBarChart({
               pill="end"
               delta={formatDelta(current.value, previous.value)}
               x1={cx(count - 2)}
-              x2={cx(count - 1) - barWidth * 0.28}
+              x2={cx(count - 1)}
               y={bracketY}
               drop1={labelTop(count - 2)}
               drop2={labelTop(count - 1)}
