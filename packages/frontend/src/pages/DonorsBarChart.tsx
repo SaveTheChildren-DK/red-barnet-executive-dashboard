@@ -91,12 +91,12 @@ interface BracketProps {
 
 /** Think-cell style difference bracket: a line across two bars with a pill in the middle. */
 function Bracket({ label, delta, x1, x2, y, drop1, drop2, pill = 'center' }: BracketProps) {
-  const text = `${label} ${delta.text}`;
+  const text = delta.text;
   const pillWidth = text.length * 6.8 + 18;
   const mid = pill === 'end' ? x2 - pillWidth / 2 + 20 : (x1 + x2) / 2;
 
   return (
-    <g className="stroke-rb-plum" fill="none" strokeWidth={1.25}>
+    <g className="stroke-rb-plum" fill="none" strokeWidth={1.25} role="img" aria-label={`${label} ${delta.text}`}>
       <path d={`M${x1} ${drop1} V${y} H${x2} V${drop2 - 6}`} strokeLinejoin="round" />
       <path
         d={`M${x2 - 4.5} ${drop2 - 7} L${x2} ${drop2} L${x2 + 4.5} ${drop2 - 7}`}
