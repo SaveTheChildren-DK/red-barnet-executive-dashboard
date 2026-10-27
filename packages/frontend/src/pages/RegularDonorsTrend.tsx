@@ -1,3 +1,4 @@
+import { Info } from 'lucide-react';
 import { useState } from 'react';
 
 import { cn } from '@/lib/utils';
@@ -89,20 +90,42 @@ export function RegularDonorsTrend() {
   const [comparison, setComparison] = useState<Comparison | null>(null);
   const trend = useRegularDonorsTrend(range);
 
+  const description =
+    range === '13m'
+      ? 'Active regular donors at the end of each month over the past year.'
+      : 'Active regular donors at the end of each month.';
+
   return (
-    <section aria-label="Regular donors development">
-      <div className="flex flex-wrap items-start justify-between gap-300">
-        <div>
-          <h2 className="font-heading text-500 leading-500 font-semibold tracking-wide uppercase">
-            Development of regular donors
-          </h2>
-          <p className="mt-100 text-300 leading-300 font-medium text-muted-foreground">
-            {range === '13m'
-              ? 'Active regular donors at the end of each month over the past year.'
-              : 'Active regular donors at the end of each month.'}
+    <section aria-label="Regular donors development" className="@container">
+      <div className="flex items-start justify-between gap-300">
+        <div className="min-w-0">
+          <div className="flex items-center gap-200">
+            <h2 className="font-heading text-500 leading-500 font-semibold tracking-wide uppercase">
+              Development of regular donors
+            </h2>
+            <div className="group relative @xl:hidden">
+              <button
+                type="button"
+                aria-label="About development of regular donors"
+                aria-describedby="regular-donors-description"
+                className="flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                <Info className="icon-size-300" />
+              </button>
+              <div
+                id="regular-donors-description"
+                role="tooltip"
+                className="invisible absolute top-1/2 left-full z-20 ml-200 w-72 -translate-y-1/2 rounded-lg border border-border bg-card px-300 py-200 text-300 leading-300 font-medium text-muted-foreground opacity-0 shadow-lg transition-all duration-150 group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100"
+              >
+                {description}
+              </div>
+            </div>
+          </div>
+          <p className="mt-100 hidden text-300 leading-300 font-medium text-muted-foreground @xl:block">
+            {description}
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-300">
+        <div className="flex shrink-0 items-center gap-300">
           {range === '13m' && trend.status === 'success' && (
             <ComparisonToggle points={trend.points} value={comparison} onChange={setComparison} />
           )}

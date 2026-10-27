@@ -22,7 +22,7 @@ export function ComparisonToggle({
   const hasPrevious = count >= 2;
 
   return (
-    <div role="group" aria-label="Comparison" className="inline-flex gap-200">
+    <div role="group" aria-label="Comparison" className="inline-flex rounded-lg border border-border bg-muted p-100">
       {comparisonOptions.map((c) => (
         <button
           key={c}
@@ -30,10 +30,8 @@ export function ComparisonToggle({
           aria-pressed={value === c}
           disabled={c === 'YoY' ? !hasLastYear : !hasPrevious}
           onClick={() => onChange(value === c ? null : c)}
-          className={`inline-flex items-center rounded-lg border px-300 py-100 text-300 leading-300 font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-40 ${
-            value === c
-              ? 'border-rb-plum bg-rb-plum text-white'
-              : 'border-border text-muted-foreground hover:text-foreground'
+          className={`rounded-md px-300 py-100 text-300 leading-300 font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-40 ${
+            value === c ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
           }`}
         >
           {c}
@@ -48,6 +46,8 @@ const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep
 const height = 400;
 const marginX = 16;
 const barsTop = 100;
+/** Bars start at this value rather than zero, to make growth easier to see. */
+const axisMin = 20000;
 const baseline = height - 48;
 const bracketY = 30;
 const pillHeight = 26;
@@ -146,7 +146,8 @@ export function DonorsBarChart({
   const max = Math.max(...points.map((p) => p.value), 1);
   const pitch = count > 0 ? Math.max(width - marginX * 2, 0) / count : 0;
   const barWidth = pitch * 0.62;
-  const scaleY = (v: number) => baseline - (v / max) * (baseline - barsTop);
+  const scaleY = (v: number) =>
+    baseline - ((Math.max(v, axisMin) - axisMin) / (max - axisMin || 1)) * (baseline - barsTop);
   const cx = (i: number) => marginX + pitch * i + pitch / 2;
   const showAllLabels = pitch >= 52;
   const labelTop = (i: number) => scaleY(points[i].value) - 22;
