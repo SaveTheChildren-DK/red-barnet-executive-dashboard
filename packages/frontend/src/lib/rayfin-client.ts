@@ -6,21 +6,38 @@
 //-----------------------------------------------------------------------
 
 import {
-  ConnectorsRayfinClient,
+  RayfinClient,
   resolveRayfinConfig,
+  type RayfinRuntimeConfig,
 } from '@microsoft/rayfin-client';
-import type { UniversalAppSchema } from '@rayfin-app/shared';
+import { browserSession } from '@microsoft/rayfin-auth';
+import { connectorsService } from '@microsoft/rayfin-connectors';
 import {
   connectorConfigs,
   connectorRuntimes,
   type AppConnectorsSchema,
 } from './connectors';
 
-export type AppClient = ConnectorsRayfinClient<
-  UniversalAppSchema,
-  Record<string, never>,
-  AppConnectorsSchema
->;
+function buildClient(
+  baseUrl: string,
+  publishableKey: string,
+  runtimeConfig: RayfinRuntimeConfig
+) {
+  return RayfinClient.create({
+    baseUrl,
+    publishableKey,
+    runtimeConfig,
+    auth: browserSession({ storage: true }),
+    services: {
+      connectors: connectorsService<AppConnectorsSchema>({
+        configs: connectorConfigs,
+        runtime: connectorRuntimes,
+      }),
+    },
+  });
+}
+
+export type AppClient = ReturnType<typeof buildClient>;
 
 let _client: Promise<AppClient> | undefined;
 
@@ -59,18 +76,9 @@ async function createClient(): Promise<AppClient> {
     ]);
   }
 
-  return new ConnectorsRayfinClient<
-    UniversalAppSchema,
-    Record<string, never>,
-    AppConnectorsSchema
-  >(
-    {
-      baseUrl: resolved.baseUrl,
-      publishableKey: resolved.publishableKey,
-      authStorage: true,
-      runtimeConfig: resolved.runtimeConfig,
-      connectors: connectorConfigs,
-    },
-    connectorRuntimes
+  return buildClient(
+    resolved.baseUrl,
+    resolved.publishableKey,
+    resolved.runtimeConfig
   );
 }

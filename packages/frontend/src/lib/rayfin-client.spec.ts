@@ -13,17 +13,21 @@ const { clientConstructor, resolveRayfinConfig } = vi.hoisted(() => ({
 }));
 
 vi.mock('@microsoft/rayfin-client', () => ({
-  RayfinClient: class {
-    constructor(config: unknown) {
+  RayfinClient: {
+    create: (config: unknown) => {
       clientConstructor(config);
-    }
-  },
-  ConnectorsRayfinClient: class {
-    constructor(config: unknown) {
-      clientConstructor(config);
-    }
+      return {};
+    },
   },
   resolveRayfinConfig,
+}));
+
+vi.mock('@microsoft/rayfin-auth', () => ({
+  browserSession: () => ({}),
+}));
+
+vi.mock('@microsoft/rayfin-connectors', () => ({
+  connectorsService: () => ({}),
 }));
 
 describe('getRayfinClient', () => {
