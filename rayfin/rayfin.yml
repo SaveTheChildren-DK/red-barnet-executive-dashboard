@@ -2,8 +2,6 @@ id: red-barnet-executive-dashboard
 name: Red Barnet Executive Dashboard
 version: 1.0.0
 services:
-  connectors:
-    enabled: true
   auth:
     enabled: true
     fabric:
