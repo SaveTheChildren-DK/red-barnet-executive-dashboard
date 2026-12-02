@@ -194,8 +194,8 @@ describe('useSemanticModelQuery', () => {
     expect(executeQuery).not.toHaveBeenCalled();
   });
 
-  it('says so when the app never wired ConnectorsRayfinClient', async () => {
-    // The base template builds a plain RayfinClient with no `connectors`, and no
+  it('says so when the app never registered the connectors service', async () => {
+    // The base template builds a RayfinClient without `connectors`, and no
     // pack rewrites that file. Without this the first symptom is an unrelated
     // TypeError deep in the hook.
     clientHasConnectors = false;
@@ -203,7 +203,7 @@ describe('useSemanticModelQuery', () => {
     const { result } = render();
 
     await waitFor(() => expect(result.current.error).toBeDefined());
-    expect(result.current.error?.message).toContain('ConnectorsRayfinClient');
+    expect(result.current.error?.message).toContain('connectorsService');
     expect(executeQuery).not.toHaveBeenCalled();
   });
 

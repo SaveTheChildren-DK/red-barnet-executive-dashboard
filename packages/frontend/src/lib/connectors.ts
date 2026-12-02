@@ -7,7 +7,6 @@
 //-----------------------------------------------------------------------
 
 import type {
-  ConnectorConfig,
   ConnectorsRuntime,
 } from '@microsoft/rayfin-connectors';
 // #endregion rayfin:app-owned
@@ -27,7 +26,7 @@ export type AppConnectorsSchema = {
   'fundraising': fundraisingSchema;
 };
 
-export const connectorConfigs: Record<string, ConnectorConfig> = {
+export const connectorConfigs = {
   'fundraising': fundraisingConfig,
 };
 

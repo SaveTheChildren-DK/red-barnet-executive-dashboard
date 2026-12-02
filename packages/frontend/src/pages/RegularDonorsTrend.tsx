@@ -1,8 +1,9 @@
+import { Info } from 'lucide-react';
 import { useState } from 'react';
 
 import { cn } from '@/lib/utils';
 
-import { DonorsBarChart } from './DonorsBarChart';
+import { type Comparison, ComparisonToggle, DonorsBarChart } from './DonorsBarChart';
 import { DonorsLineChart, type LineSeries } from './DonorsLineChart';
 import { LoadingVisual } from './LoadingVisual';
 import { trendRanges, useRegularDonorsTrend, type TrendRange } from './use-regular-donors-trend';
@@ -86,28 +87,55 @@ function SeriesToggle({
 export function RegularDonorsTrend() {
   const [range, setRange] = useState<TrendRange>('13m');
   const [series, setSeries] = useState<readonly LineSeries[]>(['Regular Donors']);
+  const [comparison, setComparison] = useState<Comparison | null>(null);
   const trend = useRegularDonorsTrend(range);
+
+  const description =
+    range === '13m'
+      ? 'Active regular donors at the end of each month over the past year.'
+      : 'Active regular donors at the end of each month.';
 
   return (
     <section aria-label="Regular donors development">
-      <div className="flex flex-wrap items-start justify-between gap-300">
-        <div>
-          <h2 className="font-heading text-500 leading-500 font-semibold tracking-wide uppercase">
-            Development of regular donors
-          </h2>
-          <p className="mt-100 text-300 leading-300 font-medium text-muted-foreground">
-            {range === '13m'
-              ? 'Active regular donors at the end of each month over the past year.'
-              : 'Active regular donors at the end of each month.'}
+      <div className="flex items-start justify-between gap-300">
+        <div className="@container min-w-0 flex-1">
+          <div className="flex items-center gap-200">
+            <h2 className="font-heading text-500 leading-500 font-semibold tracking-wide uppercase">
+              Development of regular donors
+            </h2>
+            <div className="group relative @lg:hidden">
+
+              <button
+                type="button"
+                aria-label="About development of regular donors"
+                aria-describedby="regular-donors-description"
+                className="flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                <Info className="icon-size-300" />
+              </button>
+              <div
+                id="regular-donors-description"
+                role="tooltip"
+                className="invisible absolute top-1/2 left-full z-20 ml-200 w-72 -translate-y-1/2 rounded-lg border border-border bg-card px-300 py-200 text-300 leading-300 font-medium text-muted-foreground opacity-0 shadow-lg transition-all duration-150 group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100"
+              >
+                {description}
+              </div>
+            </div>
+          </div>
+          <p className="mt-100 hidden text-300 leading-300 font-medium text-muted-foreground @lg:block">
+            {description}
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-300">
+        <div className="flex shrink-0 items-center gap-300">
+          {range === '13m' && trend.status === 'success' && (
+            <ComparisonToggle points={trend.points} value={comparison} onChange={setComparison} />
+          )}
           {range !== '13m' && <SeriesToggle value={series} onChange={setSeries} />}
           <RangeToggle value={range} onChange={setRange} />
         </div>
       </div>
 
-      <div className="relative mt-500 min-h-[400px]">
+      <div className="relative mt-200 min-h-[400px]">
         {trend.status === 'loading' && <LoadingVisual />}
         {trend.status === 'error' && (
           <p role="alert" className="text-300 font-bold text-primary">
@@ -116,7 +144,7 @@ export function RegularDonorsTrend() {
         )}
         {trend.status === 'success' &&
           (range === '13m' ? (
-            <DonorsBarChart points={trend.points} />
+            <DonorsBarChart points={trend.points} selected={comparison} />
           ) : (
             <DonorsLineChart points={trend.points} range={range} series={series} />
           ))}
