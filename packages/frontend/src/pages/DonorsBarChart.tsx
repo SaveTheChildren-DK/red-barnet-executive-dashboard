@@ -137,11 +137,21 @@ export function DonorsBarChart({
   selected: Comparison | null;
 }) {
   const { ref, width } = useWidth();
+  const [momDate, setMomDate] = useState<string | null>(null);
+  const [prevSelected, setPrevSelected] = useState(selected);
+  if (selected !== prevSelected) {
+    setPrevSelected(selected);
+    setMomDate(null);
+  }
   const shown = { YoY: selected === 'YoY', MoM: selected === 'MoM' };
   const count = points.length;
   const current = points[count - 1];
-  const previous = count >= 2 ? points[count - 2] : undefined;
   const lastYear = count >= 13 ? points[count - 13] : undefined;
+
+  const momIndex = shown.MoM && momDate !== null ? points.findIndex((p) => p.date === momDate) : -1;
+  const momMonth = momIndex >= 1 ? points[momIndex] : undefined;
+  const momPrevious = momIndex >= 1 ? points[momIndex - 1] : undefined;
+  const pickingMonth = shown.MoM && !momMonth;
 
   const max = Math.max(...points.map((p) => p.value), 1);
   const pitch = count > 0 ? Math.max(width - marginX * 2, 0) / count : 0;
@@ -152,7 +162,8 @@ export function DonorsBarChart({
   const showAllLabels = pitch >= 52;
   const labelTop = (i: number) => scaleY(points[i].value) - 22;
   const isHighlighted = (i: number) =>
-    (shown.YoY && lastYear !== undefined && i === count - 13) || (shown.MoM && i === count - 2);
+    (shown.YoY && lastYear !== undefined && (i === count - 13 || i === count - 1)) ||
+    (momMonth !== undefined && (i === momIndex || i === momIndex - 1));
 
   return (
     <div ref={ref} className="w-full">
@@ -175,15 +186,26 @@ export function DonorsBarChart({
 
           {points.map((p, i) => {
             const isCurrent = i === count - 1;
-            const isCompared = i === count - 2 || (lastYear !== undefined && i === count - 13);
+            const isCompared = isHighlighted(i);
             const top = scaleY(p.value);
-            const fill = isCurrent
-              ? 'fill-primary dark:fill-[#E97F77]'
-              : isHighlighted(i)
-                ? 'fill-rb-plum'
-                : 'fill-rb-light-grey';
+            const fill = isCompared ? 'fill-rb-plum' : 'fill-rb-light-grey';
+            const pickable = shown.MoM && i >= 1;
             return (
-              <g key={p.date}>
+              <g
+                key={p.date}
+                className={pickable ? 'group cursor-pointer' : undefined}
+                onClick={pickable ? () => setMomDate(i === momIndex ? null : p.date) : undefined}
+              >
+                {pickable && (
+                  <rect
+                    x={cx(i) - pitch / 2}
+                    y={barsTop - 20}
+                    width={pitch}
+                    height={baseline + 40 - barsTop}
+                    rx={6}
+                    className="fill-transparent transition-colors group-hover:fill-rb-plum/10"
+                  />
+                )}
                 <rect
                   x={cx(i) - barWidth / 2}
                   y={top}
@@ -243,17 +265,42 @@ export function DonorsBarChart({
               drop2={labelTop(count - 1)}
             />
           )}
-          {previous && shown.MoM && (
+          {momMonth && momPrevious && (
             <Bracket
               label="MoM"
               pill="end"
-              delta={formatDelta(current.value, previous.value)}
-              x1={cx(count - 2)}
-              x2={cx(count - 1)}
+              delta={formatDelta(momMonth.value, momPrevious.value)}
+              x1={cx(momIndex - 1)}
+              x2={cx(momIndex)}
               y={bracketY}
-              drop1={labelTop(count - 2)}
-              drop2={labelTop(count - 1)}
+              drop1={labelTop(momIndex - 1)}
+              drop2={labelTop(momIndex)}
             />
+          )}
+          {pickingMonth && (
+            <g role="status" aria-label="Select a month to compare" className="pointer-events-none">
+              <rect
+                x={width / 2 - 100}
+                y={bracketY - pillHeight / 2}
+                width={200}
+                height={pillHeight}
+                rx={pillHeight / 2}
+                className="fill-rb-plum/10 stroke-rb-plum"
+                strokeWidth={1}
+                strokeDasharray="4 3"
+              />
+              <text
+                x={width / 2}
+                y={bracketY}
+                textAnchor="middle"
+                dominantBaseline="central"
+                className="fill-rb-plum"
+                fontSize={12}
+                fontWeight={600}
+              >
+                Select a month to compare
+              </text>
+            </g>
           )}
         </svg>
       )}
