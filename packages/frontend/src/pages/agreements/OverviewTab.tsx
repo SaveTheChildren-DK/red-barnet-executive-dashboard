@@ -1,0 +1,145 @@
+import { useState } from 'react';
+
+import { formatKroner, formatPercent } from '../format';
+import { formatRange } from './periods';
+import { PeriodBarChart } from './PeriodBarChart';
+import { PeriodLineChart } from './PeriodLineChart';
+import { kpiContext, type TabProps } from './shared';
+import { DashboardCard, DeltaBadge, KpiCard, Legend } from './ui';
+
+const share = (part: number, whole: number) => (whole ? (part / whole) * 100 : 0);
+
+const baseInfo =
+  'Revenue from donors who were already regular donors before 1 January of the year the payment falls in. The base resets every January.';
+const newInfo =
+  'Revenue from regular donors who joined after 1 January of the year the payment falls in, so they are not part of that year’s base.';
+
+/** Agreement revenue split into the existing base and new regular donors. */
+export function OverviewTab(props: TabProps) {
+  const { trend, totals, selected, onSelect, range } = props;
+  const [focused, setFocused] = useState<string | null>(null);
+  const kpi = kpiContext(props, formatRange(range));
+  const m = kpi.current;
+  const points = trend.data ?? [];
+  const periods = points.map((p) => p.period);
+
+  return (
+    <div className="space-y-500">
+      <div className="grid gap-400 sm:grid-cols-3">
+        <KpiCard
+          id="kpi-revenue"
+          label="Agreement revenue"
+          value={m && formatKroner(m.revenue)}
+          loading={kpi.loading}
+          info="All revenue from agreement (regular) donations in the period. Measure: Revenue (Agreement Donations)."
+          detail={kpi.scopeLabel}
+          delta={m && <DeltaBadge current={m.revenue} previous={kpi.previous?.revenue} label={kpi.compareLabel} />}
+        />
+        <KpiCard
+          id="kpi-base"
+          label="From the base"
+          swatch="bg-chart-base"
+          value={m && formatKroner(m.base)}
+          loading={kpi.loading}
+          info={`${baseInfo} Measure: Revenue Base (Agreement Donations).`}
+          detail={m && `${formatPercent(share(m.base, m.revenue))} of agreement revenue`}
+          delta={m && <DeltaBadge current={m.base} previous={kpi.previous?.base} label={kpi.compareLabel} />}
+        />
+        <KpiCard
+          id="kpi-new"
+          label="From new donors"
+          swatch="bg-chart-emphasis"
+          value={m && formatKroner(m.newRevenue)}
+          loading={kpi.loading}
+          info={`${newInfo} Measure: Revenue New RG (Agreement Donations).`}
+          detail={m && `${formatPercent(share(m.newRevenue, m.revenue))} of agreement revenue`}
+          delta={
+            m && <DeltaBadge current={m.newRevenue} previous={kpi.previous?.newRevenue} label={kpi.compareLabel} />
+          }
+        />
+      </div>
+      {totals.error && (
+        <p role="alert" className="text-300 leading-300 font-bold text-primary">
+          Could not load the totals: {totals.error}
+        </p>
+      )}
+
+      <DashboardCard
+        id="origin-chart"
+        title="Agreement revenue by donor origin"
+        subtitle="Base and new donors per period. Click a bar to filter the page; click a legend item to focus it."
+        info={`${baseInfo} ${newInfo}`}
+        actions={
+          <Legend
+            focused={focused}
+            onFocus={setFocused}
+            items={[
+              { key: 'new', label: 'New donors', swatch: 'bg-chart-emphasis' },
+              { key: 'base', label: 'Base', swatch: 'bg-chart-base' },
+            ]}
+          />
+        }
+        loading={!trend.data && !trend.error}
+        refreshing={trend.isLoading && !!trend.data}
+        error={trend.error}
+        minHeight={340}
+      >
+        <PeriodBarChart
+          label="Agreement revenue per period, split into base and new donors."
+          periods={periods}
+          series={[
+            {
+              key: 'base',
+              label: 'Base',
+              fill: 'fill-chart-base',
+              swatch: 'bg-chart-base',
+              values: points.map((p) => p.base),
+            },
+            {
+              key: 'new',
+              label: 'New donors',
+              fill: 'fill-chart-emphasis',
+              swatch: 'bg-chart-emphasis',
+              values: points.map((p) => p.newRevenue),
+            },
+          ]}
+          focusedSeries={focused}
+          selected={selected}
+          onSelect={onSelect}
+          formatValue={formatKroner}
+          tooltipRows={(i) => [
+            { label: 'Share from new', value: formatPercent(share(points[i].newRevenue, points[i].revenue)) },
+          ]}
+          height={340}
+        />
+      </DashboardCard>
+
+      <DashboardCard
+        id="new-share-chart"
+        title="Share of revenue from new donors"
+        subtitle="Grows through each year as new donors join, then resets in January when they become part of the base."
+        info={newInfo}
+        loading={!trend.data && !trend.error}
+        refreshing={trend.isLoading && !!trend.data}
+        error={trend.error}
+        minHeight={240}
+      >
+        <PeriodLineChart
+          label="Share of agreement revenue from new donors per period."
+          periods={periods}
+          values={points.map((p) => (p.revenue ? share(p.newRevenue, p.revenue) : null))}
+          seriesLabel="Share from new donors"
+          selected={selected}
+          onSelect={onSelect}
+          formatValue={formatPercent}
+          formatAxis={(v) => formatPercent(v).replace(',0 %', ' %')}
+          tooltipRows={(i) => [
+            { label: 'New donors', value: formatKroner(points[i].newRevenue) },
+            { label: 'Agreement revenue', value: formatKroner(points[i].revenue) },
+          ]}
+          height={240}
+        />
+      </DashboardCard>
+    </div>
+  );
+}

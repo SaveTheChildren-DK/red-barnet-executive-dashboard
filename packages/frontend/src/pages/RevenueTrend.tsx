@@ -1,5 +1,5 @@
 import { useSemanticModelQuery } from '@/hooks/use-semantic-model-query';
-import { adHocDonorsMonthly, agreementDonationsMonthly, singleDonationsMonthly } from '@/queries';
+import { adHocDonorsMonthly, singleDonationsMonthly } from '@/queries';
 
 import { formatCompact } from './format';
 import { LoadingVisual } from './LoadingVisual';
@@ -99,17 +99,6 @@ export function AdHocDonorsTrend() {
       query={adHocDonorsMonthly()}
       valueName="Ad-Hoc Donors"
       formatLabel={formatCompact}
-    />
-  );
-}
-
-export function AgreementDonationsTrend() {
-  return (
-    <RevenueTrend
-      title="Agreement donation revenue"
-      description="Revenue from agreement donations per month over the past year."
-      label="Agreement donation revenue"
-      query={agreementDonationsMonthly()}
     />
   );
 }

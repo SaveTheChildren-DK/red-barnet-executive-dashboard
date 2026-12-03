@@ -1,0 +1,13 @@
+// Today's date according to the model, and the first and last day with agreement revenue.
+EVALUATE
+ROW(
+    "Today", CALCULATE(MAX('Date'[Date]), 'Date'[CurrentDayOffset] = 0),
+    "First", CALCULATE(
+        MIN('Date'[Date]),
+        FILTER(ALL('Date'[Date]), NOT ISBLANK([Revenue (Agreement Donations)]))
+    ),
+    "Last", CALCULATE(
+        MAX('Date'[Date]),
+        FILTER(ALL('Date'[Date]), NOT ISBLANK([Revenue (Agreement Donations)]))
+    )
+)

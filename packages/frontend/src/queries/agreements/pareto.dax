@@ -1,0 +1,18 @@
+// Paid agreements active on {{DATEKEY}} (yyyymmdd), counted per monthly amount (MRR).
+DEFINE
+    VAR _key = {{DATEKEY}}
+
+EVALUATE
+SUMMARIZECOLUMNS(
+    'Fact Agreement Episode'[MRR],
+    FILTER(
+        ALL('Fact Agreement Episode'[activefromdatekey]),
+        'Fact Agreement Episode'[activefromdatekey] <= _key
+    ),
+    FILTER(
+        ALL('Fact Agreement Episode'[activeuntildatekey]),
+        'Fact Agreement Episode'[activeuntildatekey] > _key
+    ),
+    TREATAS({ 1 }, Agreement[Has Paid Gift]),
+    "Agreements", CALCULATE(COUNTROWS('Fact Agreement Episode'), REMOVEFILTERS('Date'))
+)

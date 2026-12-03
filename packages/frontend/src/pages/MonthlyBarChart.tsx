@@ -31,7 +31,7 @@ function useWidth() {
   return { ref, width };
 }
 
-/** Monthly bars: primary colour for the current month, biscuit for the others. */
+/** Monthly bars in the chart grey; the latest month always shows its value label. */
 export function MonthlyBarChart({
   points,
   label,

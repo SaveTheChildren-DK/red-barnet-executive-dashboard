@@ -1,0 +1,21 @@
+// New (first) agreements per period ({{GRAIN}}) between {{FROM}} and {{TO}} with a monthly amount of {{AMOUNT}}.
+DEFINE
+    VAR _from = {{FROM}}
+    VAR _to = {{TO}}
+    VAR _amount = {{AMOUNT}}
+
+EVALUATE
+SUMMARIZECOLUMNS(
+    {{GRAIN}},
+    FILTER(ALL('Date'[Date]), 'Date'[Date] >= _from && 'Date'[Date] <= _to),
+    "Start", MIN('Date'[Date]),
+    "NewAgreements", CALCULATE(
+        COUNTROWS('Fact Agreement Episode'),
+        Agreement[Journey] = "First agreement",
+        FILTER(
+            ALL('Fact Agreement Episode'[MRR]),
+            ABS('Fact Agreement Episode'[MRR] - _amount) < 0.005
+        )
+    )
+)
+ORDER BY [Start]

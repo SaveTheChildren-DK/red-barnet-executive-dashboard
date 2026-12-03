@@ -46,7 +46,10 @@
   --color-input: #e7e4dc; /* input field borders */
   --color-ring: #da291c; /* focus rings */
 
-  --radius-none: 0;
+  /* Chart tokens: grey for the data, red to emphasise one series or selection */
+  --color-chart-base: #999999;
+  --color-chart-emphasis: #da291c;
+  --color-chart-positive: #45b383;
   --radius-sm: 2px;
   --radius-md: 4px;
   --radius-lg: 6px;
@@ -173,6 +176,9 @@
 
     /* Plum is too dark on charcoal; a lighter tone keeps highlights legible */
     --color-rb-plum: #c4553f;
+
+    /* Brand red is too heavy on charcoal for chart emphasis; a lighter red keeps it legible */
+    --color-chart-emphasis: #e97f77;
   }
 }
 @layer base {
@@ -209,4 +215,14 @@ html,
 body,
 #root {
   height: 100%;
+}
+
+/* Thin indeterminate bar on a dashboard card while newer data loads */
+@keyframes dashboard-progress {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
 }

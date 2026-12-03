@@ -3,7 +3,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
 
-import { pageContent } from '../pages';
+import { barePages, pageContent } from '../pages';
 import { findCategory, type DashboardPage, type NavCategory } from './pages';
 import { BrandGuidelinesPage } from './BrandGuidelinesPage';
 import { Sidebar } from './Sidebar';
@@ -152,6 +152,8 @@ export function AppShell({ children }: { children?: ReactNode }) {
             </div>
             {page.slug === 'brand-guidelines' ? (
               <BrandGuidelinesPage />
+            ) : Content && barePages.has(page.slug) ? (
+              <Content />
             ) : (
               <section
                 aria-label={`${page.title} canvas`}

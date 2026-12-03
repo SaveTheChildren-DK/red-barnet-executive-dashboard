@@ -1,0 +1,43 @@
+// One row per period ({{GRAIN}}) between {{FROM}} and {{TO}}.
+// Base and New are summed year by year, because the base is defined from the start of each year.
+DEFINE
+    VAR _from = {{FROM}}
+    VAR _to = {{TO}}
+
+EVALUATE
+SUMMARIZECOLUMNS(
+    {{GRAIN}},
+    FILTER(ALL('Date'[Date]), 'Date'[Date] >= _from && 'Date'[Date] <= _to),
+    "Start", MIN('Date'[Date]),
+    "End", MAX('Date'[Date]),
+    "Revenue", [Revenue (Agreement Donations)],
+    "Base", SUMX(VALUES('Date'[Year]), [Revenue Base (Agreement Donations)]),
+    "New", SUMX(VALUES('Date'[Year]), [Revenue New RG (Agreement Donations)]),
+    "UpgradeFull", [Revenue Upgrades (Full Amount)],
+    "UpgradeIncremental", [Revenue Upgrades (Only Upgraded Amount)],
+    "Upgrades", CALCULATE(
+        COUNTROWS('Fact Agreement Event'),
+        'Agreement Event'[Event Reason] = "Upgraded agreement",
+        'Agreement Event'[Event Type] = "Amended"
+    ),
+    "UpgradeMrr", CALCULATE(
+        SUM('Fact Agreement Event'[MRR Delta]),
+        'Agreement Event'[Event Reason] = "Upgraded agreement",
+        'Agreement Event'[Event Type] = "Amended"
+    ),
+    // Upgraded donors from the base only: chain active before 1 January of each year.
+    "Upgraded", SUMX(
+        VALUES('Date'[Year]),
+        VAR y = 'Date'[Year]
+        RETURN CALCULATE(
+            [Numer of upgraded Regular Donors (individuals)],
+            Agreement[Chain Active From Date] < DATE(y, 1, 1)
+        )
+    ),
+    "BaseDonors", SUMX(VALUES('Date'[Year]), [Regular Donors (Base)]),
+    "NewAgreements", CALCULATE(
+        COUNTROWS('Fact Agreement Episode'),
+        Agreement[Journey] = "First agreement"
+    )
+)
+ORDER BY [Start]

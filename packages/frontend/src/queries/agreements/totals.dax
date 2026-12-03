@@ -1,0 +1,67 @@
+// Totals for {{FROM}}–{{TO}} ("Current") and the same dates one year earlier ("Previous").
+DEFINE
+    VAR _from = {{FROM}}
+    VAR _to = {{TO}}
+    VAR _periods =
+        UNION(
+            ROW("Period", "Current", "From", _from, "To", _to),
+            ROW("Period", "Previous", "From", EDATE(_from, -12), "To", EDATE(_to, -12))
+        )
+
+EVALUATE
+ADDCOLUMNS(
+    _periods,
+    "Revenue", VAR f = [From] VAR t = [To] RETURN
+        CALCULATE([Revenue (Agreement Donations)], FILTER(ALL('Date'[Date]), 'Date'[Date] >= f && 'Date'[Date] <= t)),
+    "Base", VAR f = [From] VAR t = [To] RETURN
+        CALCULATE(
+            SUMX(VALUES('Date'[Year]), [Revenue Base (Agreement Donations)]),
+            FILTER(ALL('Date'[Date]), 'Date'[Date] >= f && 'Date'[Date] <= t)
+        ),
+    "New", VAR f = [From] VAR t = [To] RETURN
+        CALCULATE(
+            SUMX(VALUES('Date'[Year]), [Revenue New RG (Agreement Donations)]),
+            FILTER(ALL('Date'[Date]), 'Date'[Date] >= f && 'Date'[Date] <= t)
+        ),
+    "UpgradeFull", VAR f = [From] VAR t = [To] RETURN
+        CALCULATE([Revenue Upgrades (Full Amount)], FILTER(ALL('Date'[Date]), 'Date'[Date] >= f && 'Date'[Date] <= t)),
+    "UpgradeIncremental", VAR f = [From] VAR t = [To] RETURN
+        CALCULATE([Revenue Upgrades (Only Upgraded Amount)], FILTER(ALL('Date'[Date]), 'Date'[Date] >= f && 'Date'[Date] <= t)),
+    "Upgrades", VAR f = [From] VAR t = [To] RETURN
+        CALCULATE(
+            COUNTROWS('Fact Agreement Event'),
+            FILTER(ALL('Date'[Date]), 'Date'[Date] >= f && 'Date'[Date] <= t),
+            'Agreement Event'[Event Reason] = "Upgraded agreement",
+            'Agreement Event'[Event Type] = "Amended"
+        ),
+    "UpgradeMrr", VAR f = [From] VAR t = [To] RETURN
+        CALCULATE(
+            SUM('Fact Agreement Event'[MRR Delta]),
+            FILTER(ALL('Date'[Date]), 'Date'[Date] >= f && 'Date'[Date] <= t),
+            'Agreement Event'[Event Reason] = "Upgraded agreement",
+            'Agreement Event'[Event Type] = "Amended"
+        ),
+    "Upgraded", VAR f = [From] VAR t = [To] RETURN
+        CALCULATE(
+            SUMX(
+                VALUES('Date'[Year]),
+                VAR y = 'Date'[Year]
+                RETURN CALCULATE(
+                    [Numer of upgraded Regular Donors (individuals)],
+                    Agreement[Chain Active From Date] < DATE(y, 1, 1)
+                )
+            ),
+            FILTER(ALL('Date'[Date]), 'Date'[Date] >= f && 'Date'[Date] <= t)
+        ),
+    "BaseDonors", VAR f = [From] VAR t = [To] RETURN
+        CALCULATE(
+            SUMX(VALUES('Date'[Year]), [Regular Donors (Base)]),
+            FILTER(ALL('Date'[Date]), 'Date'[Date] >= f && 'Date'[Date] <= t)
+        ),
+    "NewAgreements", VAR f = [From] VAR t = [To] RETURN
+        CALCULATE(
+            COUNTROWS('Fact Agreement Episode'),
+            FILTER(ALL('Date'[Date]), 'Date'[Date] >= f && 'Date'[Date] <= t),
+            Agreement[Journey] = "First agreement"
+        )
+)

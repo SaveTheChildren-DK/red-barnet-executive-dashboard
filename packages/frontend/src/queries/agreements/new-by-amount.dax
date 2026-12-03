@@ -1,0 +1,12 @@
+// New (first) agreements that started between {{FROM}} and {{TO}}, counted per monthly amount (MRR).
+DEFINE
+    VAR _from = {{FROM}}
+    VAR _to = {{TO}}
+
+EVALUATE
+SUMMARIZECOLUMNS(
+    'Fact Agreement Episode'[MRR],
+    FILTER(ALL('Date'[Date]), 'Date'[Date] >= _from && 'Date'[Date] <= _to),
+    TREATAS({ "First agreement" }, Agreement[Journey]),
+    "Agreements", COUNTROWS('Fact Agreement Episode')
+)
