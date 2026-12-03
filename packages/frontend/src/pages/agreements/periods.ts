@@ -117,6 +117,7 @@ export function toPeriod(grain: Grain, key: string, start: string, end: string):
       return { key, start, end, partial, label: key, sub: '', long: key };
     case 'month': {
       const [y, m] = key.split('-').map(Number);
+      if (!monthShort[m - 1]) return { key, start, end, partial, label: key, sub: '', long: key };
       return {
         key,
         start,

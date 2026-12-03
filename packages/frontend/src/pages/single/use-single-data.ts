@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import { singleBounds, singleTotals, singleTrend, type DateRange, type Grain } from '@/queries';
 
 import { toPeriod, type Period } from '../agreements/periods';
-import { iso, keyOf, num, useLoadedGrain, useRows } from '../agreements/use-agreement-data';
+import { grainOfRow, iso, keyOf, num, useRows } from '../agreements/use-agreement-data';
 
 export interface SingleBounds {
   today: string;
@@ -25,15 +25,14 @@ export interface SinglePoint {
 export function useSingleTrend(grain: Grain, range: DateRange, enabled = true) {
   const query = enabled ? singleTrend(grain, range) : { connection: '', query: '' };
   const result = useRows(query, (rows) => rows);
-  const dataGrain = useLoadedGrain(grain, result);
   return useMemo(() => {
     if (!enabled) return { ...result, data: undefined, isLoading: false, error: undefined };
-    const points = result.data?.map<SinglePoint>((r) => ({
-      period: toPeriod(dataGrain, keyOf(dataGrain, r.$key), iso(r.Start), iso(r.End)),
-      revenue: num(r.Revenue),
-    }));
+    const points = result.data?.map<SinglePoint>((r) => {
+      const g = grainOfRow(r, grain);
+      return { period: toPeriod(g, keyOf(g, r.$key), iso(r.Start), iso(r.End)), revenue: num(r.Revenue) };
+    });
     return { ...result, data: points };
-  }, [result, dataGrain, enabled]);
+  }, [result, grain, enabled]);
 }
 
 export function useSingleTotals(range: DateRange) {
