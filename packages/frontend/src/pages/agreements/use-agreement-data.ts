@@ -1,5 +1,5 @@
 import type { SemanticModelQueryResult } from '@microsoft/rayfin-connector-fabric-semanticmodel';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 
 import { useSemanticModelQuery } from '@/hooks/use-semantic-model-query';
 import {
@@ -115,14 +115,25 @@ export function keyOf(grain: Grain, value: unknown): string {
 export function useTrend(grain: Grain, range: DateRange, enabled = true) {
   const query = enabled ? agreementTrend(grain, range) : { connection: '', query: '' };
   const result = useRows(query, (rows) => rows);
+  const dataGrain = useLoadedGrain(grain, result);
   return useMemo(() => {
     if (!enabled) return { ...result, data: undefined, isLoading: false, error: undefined };
     const points = result.data?.map<TrendPoint>((r) => ({
-      period: toPeriod(grain, keyOf(grain, r.$key), iso(r.Start), iso(r.End)),
+      period: toPeriod(dataGrain, keyOf(dataGrain, r.$key), iso(r.Start), iso(r.End)),
       ...toMeasures(r),
     }));
     return { ...result, data: points };
-  }, [result, grain, enabled]);
+  }, [result, dataGrain, enabled]);
+}
+
+/**
+ * The grain the shown rows were loaded for. While a new grain loads, the previous rows stay on
+ * screen and must keep being labelled with their own grain, or e.g. week keys get read as months.
+ */
+export function useLoadedGrain(grain: Grain, result: Loaded<unknown>): Grain {
+  const [loaded, setLoaded] = useState(grain);
+  if (loaded !== grain && (!result.isLoading || !result.data)) setLoaded(grain);
+  return result.isLoading && result.data ? loaded : grain;
 }
 
 export function useTotals(range: DateRange) {
