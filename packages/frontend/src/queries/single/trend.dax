@@ -1,0 +1,14 @@
+// Single-donation revenue per period ({{GRAIN}}) between {{FROM}} and {{TO}}.
+DEFINE
+    VAR _from = {{FROM}}
+    VAR _to = {{TO}}
+
+EVALUATE
+SUMMARIZECOLUMNS(
+    {{GRAIN}},
+    FILTER(ALL('Date'[Date]), 'Date'[Date] >= _from && 'Date'[Date] <= _to),
+    "Start", MIN('Date'[Date]),
+    "End", MAX('Date'[Date]),
+    "Revenue", [Revenue (Single Donations)]
+)
+ORDER BY [Start]

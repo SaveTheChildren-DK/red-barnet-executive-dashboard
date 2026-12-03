@@ -1,0 +1,9 @@
+// Today's date according to the model, and the first day with single-donation revenue.
+EVALUATE
+ROW(
+    "Today", CALCULATE(MAX('Date'[Date]), 'Date'[CurrentDayOffset] = 0),
+    "First", CALCULATE(
+        MIN('Date'[Date]),
+        FILTER(ALL('Date'[Date]), NOT ISBLANK([Revenue (Single Donations)]))
+    )
+)

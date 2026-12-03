@@ -1,0 +1,235 @@
+import { useMemo, useState, type KeyboardEvent } from 'react';
+
+import type { DateRange, Grain } from '@/queries';
+
+import { FilterBar } from '../agreements/FilterBar';
+import { PeriodBarChart } from '../agreements/PeriodBarChart';
+import { PeriodLineChart } from '../agreements/PeriodLineChart';
+import { defaultRange, estimatePeriods, formatRange, grainLabels, maxPeriods } from '../agreements/periods';
+import { DashboardCard, DeltaBadge, KpiCard, SelectionChip } from '../agreements/ui';
+import { formatKroner, formatPercent, formatShort } from '../format';
+import { LoadingVisual } from '../LoadingVisual';
+import { useSingleBounds, useSingleTotals, useSingleTrend, type SingleBounds } from './use-single-data';
+
+const grains: readonly Grain[] = ['year', 'month', 'week', 'day'];
+
+const revenueInfo = 'All revenue from single (one-off) donations. Measure: Revenue (Single Donations).';
+
+/** Single donations dashboard: revenue over time with view-by buttons and a date slicer. */
+export function SingleDonationsDashboard() {
+  const bounds = useSingleBounds();
+
+  if (bounds.error) {
+    return (
+      <p role="alert" className="rounded-2xl border border-border bg-card p-500 text-300 font-bold text-primary">
+        Could not load the single donation data: {bounds.error}
+      </p>
+    );
+  }
+  if (!bounds.data) {
+    return (
+      <div className="relative min-h-[480px] rounded-2xl border border-border bg-card">
+        <LoadingVisual />
+      </div>
+    );
+  }
+  return <Dashboard bounds={bounds.data} />;
+}
+
+function Dashboard({ bounds }: { bounds: SingleBounds }) {
+  const [grain, setGrain] = useState<Grain>('month');
+  const [custom, setCustom] = useState<DateRange | null>(null);
+  const [selected, setSelected] = useState<string | null>(null);
+
+  const range = custom ?? defaultRange(grain, bounds.today);
+  const filterKey = `${grain}|${range.from}|${range.to}`;
+  const [lastFilterKey, setLastFilterKey] = useState(filterKey);
+  if (filterKey !== lastFilterKey) {
+    setLastFilterKey(filterKey);
+    setSelected(null);
+  }
+
+  const tooMany = estimatePeriods(grain, range) > maxPeriods;
+  const trend = useSingleTrend(grain, range, !tooMany);
+  const totals = useSingleTotals(range);
+
+  const points = useMemo(() => trend.data ?? [], [trend.data]);
+  const periods = points.map((p) => p.period);
+  const index = selected ? points.findIndex((p) => p.period.key === selected) : -1;
+  const selectedPoint = index >= 0 ? points[index] : undefined;
+  const before = index > 0 ? points[index - 1] : undefined;
+
+  const rangeTotal = points.reduce((sum, p) => sum + p.revenue, 0);
+  const full = points.filter((p) => !p.period.partial);
+  const average = full.length ? full.reduce((sum, p) => sum + p.revenue, 0) / full.length : undefined;
+  const best = full.reduce<(typeof points)[number] | undefined>((b, p) => (!b || p.revenue > b.revenue ? p : b), undefined);
+  const cumulative = useMemo(() => {
+    const totalsSoFar: number[] = [];
+    points.forEach((p, i) => totalsSoFar.push((i ? totalsSoFar[i - 1] : 0) + p.revenue));
+    return totalsSoFar;
+  }, [points]);
+
+  const grainName = grainLabels[grain].toLowerCase();
+  const trendLoading = !trend.data && !trend.error;
+  const kpiLoading = selectedPoint ? false : !totals.data && !totals.error;
+
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (e.key === 'Escape' && selected) setSelected(null);
+  };
+
+  return (
+    <div onKeyDown={onKeyDown} className="mt-500 space-y-500">
+      <FilterBar
+        grains={grains}
+        grain={grain}
+        onGrainChange={setGrain}
+        range={range}
+        idPrefix="single"
+        dates={{ isCustom: custom !== null, onRangeChange: setCustom, min: bounds.first, max: bounds.today }}
+      />
+
+      <div className="flex min-h-7 flex-wrap items-center gap-200 text-300 leading-300 font-medium text-muted-foreground">
+        <span>
+          Showing <strong className="font-bold text-foreground">{formatRange(range)}</strong> by {grainName}
+        </span>
+        {selectedPoint && (
+          <>
+            <span aria-hidden>·</span>
+            <span className="font-bold">Filtered to</span>
+            <SelectionChip label={selectedPoint.period.long} onClear={() => setSelected(null)} />
+          </>
+        )}
+      </div>
+
+      {tooMany ? (
+        <p role="alert" className="rounded-2xl border border-border bg-card p-500 text-300 leading-300 font-bold">
+          This range has more than {maxPeriods} {grainName}s. Pick a shorter date range or a coarser view.
+        </p>
+      ) : (
+        <>
+          <div className="grid gap-400 sm:grid-cols-3">
+            <KpiCard
+              id="kpi-single-revenue"
+              label="Single donation revenue"
+              swatch="bg-chart-base"
+              value={selectedPoint ? formatKroner(selectedPoint.revenue) : totals.data && formatKroner(totals.data.current)}
+              loading={kpiLoading}
+              info={revenueInfo}
+              detail={selectedPoint ? selectedPoint.period.long : formatRange(range)}
+              delta={
+                selectedPoint ? (
+                  <DeltaBadge
+                    current={selectedPoint.revenue}
+                    previous={before?.revenue}
+                    label={before ? `vs ${before.period.long}` : 'no earlier period in range'}
+                  />
+                ) : (
+                  totals.data && (
+                    <DeltaBadge
+                      current={totals.data.current}
+                      previous={totals.data.previous}
+                      label="vs same dates last year"
+                    />
+                  )
+                )
+              }
+            />
+            <KpiCard
+              id="kpi-single-average"
+              label={`Average per ${grainName}`}
+              value={average === undefined ? (trendLoading ? undefined : '–') : formatKroner(average)}
+              loading={trendLoading}
+              info={`Single donation revenue in the range divided by the number of complete ${grainName}s. Incomplete ${grainName}s at the edges of the range are left out.`}
+              detail={`Across ${full.length} complete ${grainName}${full.length === 1 ? '' : 's'}`}
+              delta={
+                selectedPoint &&
+                average !== undefined && (
+                  <DeltaBadge current={selectedPoint.revenue} previous={average} label={`${selectedPoint.period.long} vs average`} />
+                )
+              }
+            />
+            <KpiCard
+              id="kpi-single-best"
+              label={`Best ${grainName}`}
+              value={best ? formatKroner(best.revenue) : trendLoading ? undefined : '–'}
+              loading={trendLoading}
+              info={`The complete ${grainName} with the most single donation revenue in the range. Click it in the chart to filter the page to it.`}
+              detail={
+                best && (
+                  <button
+                    type="button"
+                    onClick={() => setSelected(best.period.key)}
+                    className="rounded font-bold text-foreground underline decoration-border underline-offset-2 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                  >
+                    {best.period.long}
+                  </button>
+                )
+              }
+            />
+          </div>
+          {totals.error && (
+            <p role="alert" className="text-300 leading-300 font-bold text-primary">
+              Could not load the totals: {totals.error}
+            </p>
+          )}
+
+          <DashboardCard
+            id="single-revenue-chart"
+            title="Single donation revenue"
+            subtitle={`Revenue per ${grainName}. Click a bar to filter the page; press Esc to clear.`}
+            info={revenueInfo}
+            loading={trendLoading}
+            refreshing={trend.isLoading && !!trend.data}
+            error={trend.error}
+            minHeight={340}
+          >
+            <PeriodBarChart
+              label={`Single donation revenue per ${grainName}.`}
+              periods={periods}
+              series={[
+                {
+                  key: 'revenue',
+                  label: 'Single donations',
+                  fill: 'fill-chart-base',
+                  swatch: 'bg-chart-base',
+                  values: points.map((p) => p.revenue),
+                },
+              ]}
+              selected={selected}
+              onSelect={setSelected}
+              formatValue={formatKroner}
+              tooltipRows={(i) => [
+                { label: 'Share of range', value: formatPercent(rangeTotal ? (points[i].revenue / rangeTotal) * 100 : 0) },
+              ]}
+              height={340}
+            />
+          </DashboardCard>
+
+          <DashboardCard
+            id="single-cumulative-chart"
+            title="Cumulative single donation revenue"
+            subtitle="Running total through the date range, to show how the year builds up."
+            info="Each point adds that period’s single donation revenue to all earlier periods in the range."
+            loading={trendLoading}
+            refreshing={trend.isLoading && !!trend.data}
+            error={trend.error}
+            minHeight={240}
+          >
+            <PeriodLineChart
+              label={`Cumulative single donation revenue per ${grainName}.`}
+              periods={periods}
+              values={cumulative}
+              seriesLabel="Running total"
+              selected={selected}
+              onSelect={setSelected}
+              formatValue={formatKroner}
+              formatAxis={formatShort}
+              tooltipRows={(i) => [{ label: `This ${grainName}`, value: formatKroner(points[i].revenue) }]}
+              height={240}
+            />
+          </DashboardCard>
+        </>
+      )}
+    </div>
+  );
+}

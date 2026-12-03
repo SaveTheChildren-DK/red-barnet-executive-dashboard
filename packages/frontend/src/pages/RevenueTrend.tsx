@@ -1,5 +1,5 @@
 import { useSemanticModelQuery } from '@/hooks/use-semantic-model-query';
-import { adHocDonorsMonthly, singleDonationsMonthly } from '@/queries';
+import { adHocDonorsMonthly } from '@/queries';
 
 import { formatCompact } from './format';
 import { LoadingVisual } from './LoadingVisual';
@@ -76,17 +76,6 @@ function RevenueTrend({
         {points && <MonthlyBarChart points={points} label={label} formatLabel={formatLabel} />}
       </div>
     </section>
-  );
-}
-
-export function SingleDonationsTrend() {
-  return (
-    <RevenueTrend
-      title="Single donation revenue"
-      description="Revenue from single donations per month over the past year."
-      label="Single donation revenue"
-      query={singleDonationsMonthly()}
-    />
   );
 }
 

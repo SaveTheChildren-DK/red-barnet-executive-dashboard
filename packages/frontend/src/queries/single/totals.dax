@@ -1,0 +1,16 @@
+// Single-donation revenue for {{FROM}} to {{TO}} ("Current") and the same dates one year earlier ("Previous").
+DEFINE
+    VAR _from = {{FROM}}
+    VAR _to = {{TO}}
+    VAR _periods =
+        UNION(
+            ROW("Period", "Current", "From", _from, "To", _to),
+            ROW("Period", "Previous", "From", EDATE(_from, -12), "To", EDATE(_to, -12))
+        )
+
+EVALUATE
+ADDCOLUMNS(
+    _periods,
+    "Revenue", VAR f = [From] VAR t = [To] RETURN
+        CALCULATE([Revenue (Single Donations)], FILTER(ALL('Date'[Date]), 'Date'[Date] >= f && 'Date'[Date] <= t))
+)

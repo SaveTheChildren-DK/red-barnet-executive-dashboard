@@ -9,7 +9,7 @@ import { fundraisingConnection } from '../connection';
 /** Time grain of the agreement dashboard. */
 export type Grain = 'year' | 'month' | 'week' | 'day';
 
-const grainColumn: Record<Grain, string> = {
+export const grainColumn: Record<Grain, string> = {
   year: "'Date'[Year]",
   month: "'Date'[YearMonth]",
   week: "'Date'[YearWeek]",
@@ -27,7 +27,7 @@ function daxDate(iso: string): string {
   return `DATE(${y}, ${m}, ${d})`;
 }
 
-function withRange(query: string, range: DateRange): string {
+export function withRange(query: string, range: DateRange): string {
   return query.replaceAll('{{FROM}}', daxDate(range.from)).replaceAll('{{TO}}', daxDate(range.to));
 }
 

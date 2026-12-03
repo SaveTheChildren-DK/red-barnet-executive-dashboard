@@ -15,7 +15,7 @@ import {
 
 import { toPeriod, type Period } from './periods';
 
-type Row = Record<string, unknown>;
+export type Row = Record<string, unknown>;
 
 /** Strips "Table[Column]" and "[Measure]" down to "Column" / "Measure". */
 function shortName(name: string): string {
@@ -23,7 +23,7 @@ function shortName(name: string): string {
   return match ? match[1] : name;
 }
 
-interface Loaded<T> {
+export interface Loaded<T> {
   data: T | undefined;
   /** A newer query is running; `data` may belong to the previous filters. */
   isLoading: boolean;
@@ -31,7 +31,7 @@ interface Loaded<T> {
 }
 
 /** Runs a query and maps its rows, keyed by short column name, plus the first column as `$key`. */
-function useRows<T>(
+export function useRows<T>(
   query: { connection: string; query: string },
   map: (rows: Row[]) => T
 ): Loaded<T> {
@@ -55,8 +55,8 @@ function useRows<T>(
   }, [data, isLoading, error]);
 }
 
-const num = (v: unknown) => (v == null || v === '' ? 0 : Number(v));
-const iso = (v: unknown) => String(v ?? '').slice(0, 10);
+export const num = (v: unknown) => (v == null || v === '' ? 0 : Number(v));
+export const iso = (v: unknown) => String(v ?? '').slice(0, 10);
 
 export interface Bounds {
   today: string;
@@ -108,7 +108,7 @@ export interface TrendPoint extends Measures {
   period: Period;
 }
 
-function keyOf(grain: Grain, value: unknown): string {
+export function keyOf(grain: Grain, value: unknown): string {
   return grain === 'day' ? iso(value) : String(value);
 }
 

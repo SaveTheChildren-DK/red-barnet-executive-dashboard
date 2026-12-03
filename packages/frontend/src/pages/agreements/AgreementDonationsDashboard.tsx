@@ -1,20 +1,23 @@
 import { BarChart3, ChartPie, TrendingUp } from 'lucide-react';
 import { useState, type KeyboardEvent } from 'react';
 
-import type { DateRange, Grain } from '@/queries';
+import type { Grain } from '@/queries';
 
 import { LoadingVisual } from '../LoadingVisual';
 import { SubsectionTabs, type Subsection } from '../SubsectionTabs';
 import { DistributionTab } from './DistributionTab';
 import { FilterBar } from './FilterBar';
 import { OverviewTab } from './OverviewTab';
-import { defaultRange, estimatePeriods, formatRange, grainLabels, maxPeriods } from './periods';
+import { defaultRange, formatRange, grainLabels } from './periods';
 import type { TabProps } from './shared';
 import { SelectionChip } from './ui';
 import { UpgradesTab } from './UpgradesTab';
 import { useBounds, useTotals, useTrend, type Bounds } from './use-agreement-data';
 
 type Tab = 'overview' | 'upgrades' | 'distribution';
+
+/** Agreements are mostly paid on the same day each month, so finer grains only show spikes. */
+const grains: readonly Grain[] = ['year', 'month'];
 
 const tabs: readonly Subsection<Tab>[] = [
   { value: 'overview', label: 'Overview', icon: BarChart3 },
@@ -46,19 +49,16 @@ export function AgreementDonationsDashboard() {
 function Dashboard({ bounds }: { bounds: Bounds }) {
   const [tab, setTab] = useState<Tab>('overview');
   const [grain, setGrain] = useState<Grain>('month');
-  const [custom, setCustom] = useState<DateRange | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
 
-  const range = custom ?? defaultRange(grain, bounds.today);
-  const filterKey = `${grain}|${range.from}|${range.to}`;
-  const [lastFilterKey, setLastFilterKey] = useState(filterKey);
-  if (filterKey !== lastFilterKey) {
-    setLastFilterKey(filterKey);
+  const range = defaultRange(grain, bounds.today);
+  const [lastGrain, setLastGrain] = useState(grain);
+  if (grain !== lastGrain) {
+    setLastGrain(grain);
     setSelected(null);
   }
 
-  const tooMany = estimatePeriods(grain, range) > maxPeriods;
-  const trend = useTrend(grain, range, !tooMany);
+  const trend = useTrend(grain, range);
   const totals = useTotals(range);
   const selectedPoint = selected ? trend.data?.find((p) => p.period.key === selected) : undefined;
 
@@ -70,15 +70,7 @@ function Dashboard({ bounds }: { bounds: Bounds }) {
   return (
     <div onKeyDown={onKeyDown} className="mt-500 space-y-500">
       <div className="flex flex-wrap items-end justify-between gap-x-600 gap-y-300">
-        <FilterBar
-          grain={grain}
-          onGrainChange={setGrain}
-          range={range}
-          isCustom={custom !== null}
-          onRangeChange={setCustom}
-          min={bounds.first}
-          max={bounds.today}
-        />
+        <FilterBar grains={grains} grain={grain} onGrainChange={setGrain} range={range} idPrefix="agreement" />
         <SubsectionTabs label="Agreement donations views" idPrefix="agreements" options={tabs} value={tab} onChange={setTab} />
       </div>
 
@@ -97,12 +89,7 @@ function Dashboard({ bounds }: { bounds: Bounds }) {
       </div>
 
       <div id="agreements-panel" role="tabpanel" aria-labelledby={`agreements-tab-${tab}`}>
-        {tooMany ? (
-          <p role="alert" className="rounded-2xl border border-border bg-card p-500 text-300 leading-300 font-bold">
-            This range has more than {maxPeriods} {grainLabels[grain].toLowerCase()}s. Pick a shorter date range or a
-            coarser view.
-          </p>
-        ) : tab === 'overview' ? (
+        {tab === 'overview' ? (
           <OverviewTab {...props} />
         ) : tab === 'upgrades' ? (
           <UpgradesTab {...props} />
