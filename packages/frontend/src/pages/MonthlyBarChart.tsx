@@ -81,7 +81,7 @@ export function MonthlyBarChart({
                   width={barWidth}
                   height={baseline - top}
                   rx={3}
-                  className={isCurrent ? 'fill-primary' : 'fill-rb-biscuit'}
+                  className="fill-rb-light-grey"
                 >
                   <title>{`${monthNames[p.month - 1]} ${p.year}: ${formatNumber(Math.round(p.value))}`}</title>
                 </rect>
