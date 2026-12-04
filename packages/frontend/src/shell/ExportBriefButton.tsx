@@ -1,7 +1,10 @@
-import { Download, LoaderCircle } from 'lucide-react';
+import { Download, LoaderCircle, TriangleAlert } from 'lucide-react';
 import { useState, type RefObject } from 'react';
 
 import { useTheme } from '@/hooks/theme.context';
+
+// Set to false to enable the PDF download again.
+const UNDER_CONSTRUCTION = true;
 
 interface ExportBriefButtonProps {
   /** The page content to put in the brief. */
@@ -44,12 +47,19 @@ export function ExportBriefButton({ target, title }: ExportBriefButtonProps) {
           The brief could not be created. Try again.
         </span>
       )}
+      {UNDER_CONSTRUCTION && (
+        <span className="inline-flex items-center gap-100 text-200 leading-200 font-medium text-muted-foreground">
+          <TriangleAlert aria-hidden className="icon-size-200" />
+          Under construction
+        </span>
+      )}
       <button
         type="button"
         onClick={run}
-        disabled={busy}
+        disabled={busy || UNDER_CONSTRUCTION}
         aria-busy={busy || undefined}
-        className="inline-flex h-9 shrink-0 items-center gap-200 rounded-lg border border-border bg-card px-300 text-300 leading-300 font-medium text-nav transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-wait disabled:opacity-70"
+        title={UNDER_CONSTRUCTION ? 'Export brief is under construction' : undefined}
+        className="inline-flex h-9 shrink-0 items-center gap-200 rounded-lg border border-border bg-card px-300 text-300 leading-300 font-medium text-nav transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-card"
       >
         {busy ? (
           <LoaderCircle aria-hidden className="icon-size-200 animate-spin" />
