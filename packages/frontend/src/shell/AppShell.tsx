@@ -1,4 +1,4 @@
-import { Info } from 'lucide-react';
+import { Download, Info } from 'lucide-react';
 import { useEffect, type ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
@@ -76,6 +76,13 @@ export function AppShell({ children }: { children?: ReactNode }) {
                           <span className="font-semibold text-nav-active">{page.title}</span>
             </span>
           </nav>
+          <button
+            type="button"
+            className="ml-auto inline-flex h-9 shrink-0 items-center gap-200 rounded-lg border border-border bg-card px-300 text-300 leading-300 font-medium text-nav transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            <Download aria-hidden className="icon-size-200" />
+            Export brief
+          </button>
         </header>
 
         <main className="min-h-0 flex-1 overflow-y-auto px-400 py-600 lg:px-800 lg:py-700">
