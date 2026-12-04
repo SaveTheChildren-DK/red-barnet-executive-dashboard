@@ -8,7 +8,7 @@ Brand colours, logos and headline/body fonts live in `BRAND_GUIDELINES.md`. Char
 
 ```
 +------+--------------------------------------------+
-| logo | EXECUTIVE DASHBOARD | Section / Page       |  top bar, 56px high
+| logo | APP NAME | Section / Page                 |  top bar, 56px high
 +------+--------------------------------------------+
 | nav  |                                            |
 | rail |  page content                              |
@@ -41,8 +41,8 @@ Brand colours, logos and headline/body fonts live in `BRAND_GUIDELINES.md`. Char
 ## Top bar
 
 - Height 56px (`h-14`), `card` background, a single bottom border.
-- Left to right: **EXECUTIVE DASHBOARD** `|` Section `/` **Page**.
-  - "EXECUTIVE DASHBOARD": 12px, extra bold (800), upper case, wide letter spacing (`tracking-widest`), colour `nav`.
+- Left to right: **APP NAME** `|` Section `/` **Page**. "App Name" is the name of the app, for example "Executive Dashboard".
+  - "APP NAME": 12px, extra bold (800), upper case, wide letter spacing (`tracking-widest`), colour `nav`.
   - `|` separator: `nav-muted`.
   - Section name: 14px, medium (500), `nav-muted`.
   - Current page name: 14px, semibold (600), colour `nav-active` (a darker brand red).
