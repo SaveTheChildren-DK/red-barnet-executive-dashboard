@@ -1,18 +1,18 @@
 const barHeights = [38, 52, 44, 66, 58, 74, 62, 84, 70, 92, 80, 96];
 
-/** Shimmering chart placeholder shown inside a card while its data loads. */
+/** Spinner centred over a chart's area while its data loads. Page loads use DashboardSkeleton. */
 export function LoadingVisual() {
   return (
-    <div role="status" aria-live="polite" className="absolute inset-0 flex items-end gap-200 pt-300">
-      <span className="sr-only">Loading</span>
-      {barHeights.map((height, i) => (
-        <span
-          key={i}
-          aria-hidden
-          className="skeleton min-w-0 flex-1 rounded-t-md"
-          style={{ height: `${height}%` }}
-        />
-      ))}
+    <div
+      role="status"
+      aria-live="polite"
+      className="absolute inset-0 flex flex-col items-center justify-center gap-300"
+    >
+      <span
+        aria-hidden
+        className="h-8 w-8 animate-spin rounded-full border-[3px] border-muted border-t-primary motion-reduce:animate-none"
+      />
+      <span className="font-data text-200 leading-200 font-medium text-muted-foreground">Loading</span>
     </div>
   );
 }
