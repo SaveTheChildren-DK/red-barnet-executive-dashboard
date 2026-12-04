@@ -26,10 +26,10 @@ function RailItem({ href, label, title, icon: Icon, active }: RailItemProps) {
         aria-label={title}
         aria-current={active ? 'page' : undefined}
         className={cn(
-          'flex flex-col items-center gap-100 rounded-xl px-100 py-200 text-200 leading-200 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+          'flex flex-col items-center gap-100 rounded-xl px-100 py-200 text-100 leading-100 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
           active
-            ? 'bg-accent font-black text-accent-foreground'
-            : 'font-bold text-muted-foreground hover:bg-hover hover:text-foreground'
+            ? 'bg-accent font-bold text-accent-foreground'
+            : 'font-medium text-muted-foreground hover:bg-hover hover:text-foreground'
         )}
       >
         <Icon className="icon-size-400 shrink-0" />
