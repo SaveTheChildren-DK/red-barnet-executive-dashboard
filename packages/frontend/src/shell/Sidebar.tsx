@@ -58,7 +58,7 @@ export function Sidebar({ current }: { current: DashboardPage }) {
   const showAdmin = useCanView(adminPages[0]);
 
   return (
-    <div className="flex h-full flex-col overflow-hidden bg-card">
+    <div className="flex h-full flex-col overflow-hidden bg-card font-data">
       <div className="flex justify-center pt-400 pb-300">
         <img
           src={brandLogos.symbolColor}
