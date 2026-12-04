@@ -73,7 +73,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
                   </span>
                 </>
               )}
-                          <span className="font-medium text-nav-active">{page.title}</span>
+                          <span className="font-semibold text-nav-active">{page.title}</span>
             </span>
           </nav>
         </header>
