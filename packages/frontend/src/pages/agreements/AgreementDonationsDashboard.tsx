@@ -3,7 +3,7 @@ import { useState, type KeyboardEvent } from 'react';
 
 import type { Grain } from '@/queries';
 
-import { LoadingVisual } from '../LoadingVisual';
+import { DashboardSkeleton } from '../LoadingVisual';
 import { SubsectionTabs, type Subsection } from '../SubsectionTabs';
 import { DistributionTab } from './DistributionTab';
 import { FilterBar } from './FilterBar';
@@ -36,13 +36,7 @@ export function AgreementDonationsDashboard() {
       </p>
     );
   }
-  if (!bounds.data) {
-    return (
-      <div className="relative min-h-[480px] rounded-2xl border border-border bg-card">
-        <LoadingVisual />
-      </div>
-    );
-  }
+  if (!bounds.data) return <DashboardSkeleton />;
   return <Dashboard bounds={bounds.data} />;
 }
 

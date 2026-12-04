@@ -8,7 +8,7 @@ import { PeriodLineChart } from '../agreements/PeriodLineChart';
 import { defaultRange, estimatePeriods, formatRange, grainLabels, maxPeriods } from '../agreements/periods';
 import { DashboardCard, DeltaBadge, KpiCard, SelectionChip } from '../agreements/ui';
 import { formatKroner, formatPercent, formatShort } from '../format';
-import { LoadingVisual } from '../LoadingVisual';
+import { DashboardSkeleton } from '../LoadingVisual';
 import { MeasureInfo } from '../MeasureInfo';
 import { useSingleBounds, useSingleTotals, useSingleTrend, type SingleBounds } from './use-single-data';
 
@@ -28,13 +28,7 @@ export function SingleDonationsDashboard() {
       </p>
     );
   }
-  if (!bounds.data) {
-    return (
-      <div className="relative min-h-[480px] rounded-2xl border border-border bg-card">
-        <LoadingVisual />
-      </div>
-    );
-  }
+  if (!bounds.data) return <DashboardSkeleton />;
   return <Dashboard bounds={bounds.data} />;
 }
 
