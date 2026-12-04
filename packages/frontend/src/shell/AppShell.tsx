@@ -51,7 +51,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
 
   return (
     <div className="flex h-full bg-background text-foreground">
-      <aside className="w-20 shrink-0 border-r border-border">
+      <aside className="w-[88px] shrink-0 border-r border-border">
         <Sidebar current={page} />
       </aside>
 
