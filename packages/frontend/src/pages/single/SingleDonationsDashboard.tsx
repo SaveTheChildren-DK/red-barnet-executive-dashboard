@@ -5,7 +5,7 @@ import type { DateRange, Grain } from '@/queries';
 import { FilterBar } from '../agreements/FilterBar';
 import { PeriodBarChart } from '../agreements/PeriodBarChart';
 import { PeriodLineChart } from '../agreements/PeriodLineChart';
-import { defaultRange, estimatePeriods, formatRange, grainLabels, maxPeriods } from '../agreements/periods';
+import { defaultRange, estimatePeriods, formatRange, grainLabels, maxPeriods, ytdRange } from '../agreements/periods';
 import { DashboardCard, DeltaBadge, KpiCard, SelectionChip } from '../agreements/ui';
 import { formatKroner, formatPercent, formatShort } from '../format';
 import { DashboardSkeleton } from '../LoadingVisual';
@@ -38,6 +38,8 @@ function Dashboard({ bounds }: { bounds: SingleBounds }) {
   const [selected, setSelected] = useState<string | null>(null);
 
   const range = custom ?? defaultRange(grain, bounds.today);
+  // KPI cards show year to date unless the user picks their own dates.
+  const kpiRange = custom ?? ytdRange(bounds.today);
   const filterKey = `${grain}|${range.from}|${range.to}`;
   const [lastFilterKey, setLastFilterKey] = useState(filterKey);
   if (filterKey !== lastFilterKey) {
@@ -47,7 +49,7 @@ function Dashboard({ bounds }: { bounds: SingleBounds }) {
 
   const tooMany = estimatePeriods(grain, range) > maxPeriods;
   const trend = useSingleTrend(grain, range, !tooMany);
-  const totals = useSingleTotals(range);
+  const totals = useSingleTotals(kpiRange);
 
   const points = useMemo(() => trend.data ?? [], [trend.data]);
   const periods = points.map((p) => p.period);
@@ -111,7 +113,7 @@ function Dashboard({ bounds }: { bounds: SingleBounds }) {
               value={selectedPoint ? formatKroner(selectedPoint.revenue) : totals.data && formatKroner(totals.data.current)}
               loading={kpiLoading}
               info={revenueInfo}
-              detail={selectedPoint ? selectedPoint.period.long : formatRange(range)}
+              detail={selectedPoint ? selectedPoint.period.long : formatRange(kpiRange)}
               delta={
                 selectedPoint ? (
                   <DeltaBadge

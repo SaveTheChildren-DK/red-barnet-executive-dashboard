@@ -8,7 +8,7 @@ import { SubsectionTabs, type Subsection } from '../SubsectionTabs';
 import { DistributionTab } from './DistributionTab';
 import { FilterBar } from './FilterBar';
 import { OverviewTab } from './OverviewTab';
-import { defaultRange, formatRange, grainLabels } from './periods';
+import { defaultRange, formatRange, grainLabels, ytdRange } from './periods';
 import type { TabProps } from './shared';
 import { SelectionChip } from './ui';
 import { UpgradesTab } from './UpgradesTab';
@@ -46,6 +46,7 @@ function Dashboard({ bounds }: { bounds: Bounds }) {
   const [selected, setSelected] = useState<string | null>(null);
 
   const range = defaultRange(grain, bounds.today);
+  const kpiRange = ytdRange(bounds.today);
   const [lastGrain, setLastGrain] = useState(grain);
   if (grain !== lastGrain) {
     setLastGrain(grain);
@@ -53,10 +54,10 @@ function Dashboard({ bounds }: { bounds: Bounds }) {
   }
 
   const trend = useTrend(grain, range);
-  const totals = useTotals(range);
+  const totals = useTotals(kpiRange);
   const selectedPoint = selected ? trend.data?.find((p) => p.period.key === selected) : undefined;
 
-  const props: TabProps = { grain, range, trend, totals, selected, onSelect: setSelected };
+  const props: TabProps = { grain, range, kpiRange, trend, totals, selected, onSelect: setSelected };
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.key === 'Escape' && selected) setSelected(null);
   };

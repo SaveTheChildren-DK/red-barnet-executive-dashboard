@@ -89,6 +89,13 @@ export function defaultRange(grain: Grain, today: string): DateRange {
   }
 }
 
+/** Year to date for the KPI cards: 1 January to yesterday (today is incomplete, so it's left out). */
+export function ytdRange(today: string): DateRange {
+  const to = addDays(today, -1);
+  const year = parseIso(to).getUTCFullYear();
+  return { from: `${year}-01-01`, to };
+}
+
 /** Roughly how many periods a range holds at a grain. */
 export function estimatePeriods(grain: Grain, range: DateRange): number {
   const days = daysBetween(range.from, range.to);

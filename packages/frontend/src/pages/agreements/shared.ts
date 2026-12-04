@@ -5,6 +5,8 @@ import type { Measures, TrendPoint } from './use-agreement-data';
 export interface TabProps {
   grain: Grain;
   range: DateRange;
+  /** Date range of the KPI cards: year to date, compared with the same dates a year earlier. */
+  kpiRange: DateRange;
   trend: { data: TrendPoint[] | undefined; isLoading: boolean; error: string | undefined };
   totals: {
     data: { current: Measures | undefined; previous: Measures | undefined } | undefined;

@@ -23,8 +23,8 @@ const extraMeasure = 'Revenue Upgrades (Only Upgraded Amount)';
 
 /** Revenue and behaviour of upgraded agreements. */
 export function UpgradesTab(props: TabProps) {
-  const { trend, totals, selected, onSelect, range } = props;
-  const kpi = kpiContext(props, formatRange(range));
+  const { trend, totals, selected, onSelect, kpiRange } = props;
+  const kpi = kpiContext(props, formatRange(kpiRange));
   const m = kpi.current;
   const prev = kpi.previous;
   const points = trend.data ?? [];

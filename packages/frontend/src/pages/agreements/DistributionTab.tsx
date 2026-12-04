@@ -10,7 +10,7 @@ import { DashboardCard, KpiCard, SelectionChip } from './ui';
 import { useActiveByAmount, useNewByAmount, useNewTrendForAmount } from './use-agreement-data';
 
 /** How agreements are spread over monthly amounts: Pareto of the active book and new agreements per amount. */
-export function DistributionTab({ grain, range, trend, totals, selected, onSelect }: TabProps) {
+export function DistributionTab({ grain, range, kpiRange, trend, totals, selected, onSelect }: TabProps) {
   const [amount, setAmount] = useState<{ key: string; amount: number; label: string } | null>(null);
 
   const points = trend.data ?? [];
@@ -59,7 +59,7 @@ export function DistributionTab({ grain, range, trend, totals, selected, onSelec
     setAmount(bar && bar.amount !== null ? { key: bar.key, amount: bar.amount, label: bar.label } : null);
 
   const newCount = selectedPoint ? selectedPoint.newAgreements : totals.data?.current?.newAgreements;
-  const scope = selectedPoint ? selectedPoint.period.long : formatRange(range);
+  const scope = selectedPoint ? selectedPoint.period.long : formatRange(kpiRange);
 
   return (
     <div className="space-y-500">

@@ -16,9 +16,9 @@ const newMeasure = 'Revenue New RG (Agreement Donations)';
 
 /** Agreement revenue split into the existing base and new regular donors. */
 export function OverviewTab(props: TabProps) {
-  const { trend, totals, selected, onSelect, range } = props;
+  const { trend, totals, selected, onSelect, kpiRange } = props;
   const [focused, setFocused] = useState<string | null>(null);
-  const kpi = kpiContext(props, formatRange(range));
+  const kpi = kpiContext(props, formatRange(kpiRange));
   const m = kpi.current;
   const points = trend.data ?? [];
   const periods = points.map((p) => p.period);
