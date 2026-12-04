@@ -58,13 +58,13 @@ export function AppShell({ children }: { children?: ReactNode }) {
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-14 shrink-0 items-center border-b border-border bg-card px-400 font-data lg:px-600">
           <nav aria-label="Breadcrumb" className="flex min-w-0 items-center truncate">
-            <span className="text-200 leading-200 font-extrabold tracking-widest uppercase text-foreground">
+            <span className="text-200 leading-200 font-extrabold tracking-widest             uppercase text-nav">
               Executive Dashboard
             </span>
-            <span aria-hidden className="mx-300 text-300 text-muted-foreground">
+                        <span aria-hidden className="mx-300 text-300 text-nav-muted">
               |
             </span>
-            <span className="truncate text-300 leading-300 font-medium text-muted-foreground">
+                        <span className="truncate text-300 leading-300 font-medium text-nav-muted">
               {category && (
                 <>
                   {category.title}
@@ -73,7 +73,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
                   </span>
                 </>
               )}
-              <span className="font-bold text-foreground">{page.title}</span>
+                          <span className="font-bold text-nav">{page.title}</span>
             </span>
           </nav>
         </header>
