@@ -10,7 +10,7 @@ export function LoadingVisual() {
     >
       <span
         aria-hidden
-        className="h-8 w-8 animate-spin rounded-full border-[3px] border-muted border-t-primary motion-reduce:animate-none"
+        className="h-8 w-8 animate-spin rounded-full border-[3px] border-muted border-t-primary"
       />
       <span className="font-data text-200 leading-200 font-medium text-muted-foreground">Loading</span>
     </div>
