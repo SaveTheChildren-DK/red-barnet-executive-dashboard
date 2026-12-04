@@ -18,6 +18,8 @@ export interface DashboardPage {
   title: string;
   description: string;
   icon: LucideIcon;
+  /** Short label under the icon in the navigation rail. */
+  railLabel?: string;
   /** When set, only these emails see the page and its navigation entry. */
   allowedEmails?: readonly string[];
 }
@@ -82,6 +84,7 @@ export const adminPages: readonly DashboardPage[] = [
   {
     slug: 'brand-guidelines',
     title: 'Brand guidelines',
+    railLabel: 'Brand',
     description: 'Logos, colors and fonts used in this app.',
     icon: Palette,
     allowedEmails: brandGuidelinesViewers,
@@ -89,6 +92,7 @@ export const adminPages: readonly DashboardPage[] = [
   {
     slug: 'data-visualisation-guidelines',
     title: 'Data visualisation guidelines',
+    railLabel: 'Visual',
     description: 'Rules for charts, numbers and labels.',
     icon: BarChart3,
     allowedEmails: brandGuidelinesViewers,

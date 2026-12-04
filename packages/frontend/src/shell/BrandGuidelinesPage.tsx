@@ -199,7 +199,7 @@ export function BrandGuidelinesPage() {
           <div>
             <h3 className="text-400 leading-400 font-bold">Data labels: Inter</h3>
             <p className="mt-100 mb-300 text-300 text-muted-foreground">
-              Use Inter for data labels in charts, and in tables and dense numeric visuals (class font-data).
+              Use Inter for data labels in charts, in tables and dense numeric visuals, and in the sidebar and top bar (class font-data).
               Never for headlines, navigation or body text.
             </p>
             <p className="font-data text-500 font-medium">Denmark 12 480 · 4 215 300 · +8,4 %</p>

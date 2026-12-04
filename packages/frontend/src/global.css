@@ -35,6 +35,9 @@
 
   --color-muted: #f3f2ee; /* subtle backgrounds */
   --color-muted-foreground: #4a4f53; /* subdued text */
+  --color-nav: #3d4144; /* sidebar and top bar text and icons: softer than foreground */
+  --color-nav-muted: #6b7074; /* sidebar and top bar secondary text */
+  --color-nav-active: #b02a1f; /* current page name in the top bar */
 
   --color-accent: #fbe9e7; /* accent highlights */
   --color-accent-foreground: #9a3324;
@@ -155,6 +158,9 @@
 
     --color-muted: #383838;
     --color-muted-foreground: #b3b3b3;
+    --color-nav: #d4d4d4;
+    --color-nav-muted: #a0a0a0;
+    --color-nav-active: #ff6b5e;
 
     --color-accent: #3d2a28;
     --color-accent-foreground: #ff8a7f;
