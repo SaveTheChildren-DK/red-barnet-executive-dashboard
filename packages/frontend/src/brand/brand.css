@@ -19,6 +19,7 @@
 @import '@fontsource/inter/400.css';
 @import '@fontsource/inter/500.css';
 @import '@fontsource/inter/600.css';
+@import '@fontsource/inter/800.css';
 
 /* Lato Medium (500) and SemiBold (600) are not in Google's/Fontsource's Lato; they come from the lato-font package (Lato 2.0). */
 @font-face {

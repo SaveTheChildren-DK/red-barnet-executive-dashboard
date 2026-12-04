@@ -58,7 +58,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-14 shrink-0 items-center border-b border-border bg-card px-400 font-data lg:px-600">
           <nav aria-label="Breadcrumb" className="flex min-w-0 items-center truncate">
-            <span className="text-200 leading-200 font-bold tracking-widest uppercase text-foreground">
+            <span className="text-200 leading-200 font-extrabold tracking-widest uppercase text-foreground">
               Executive Dashboard
             </span>
             <span aria-hidden className="mx-300 text-300 text-muted-foreground">
