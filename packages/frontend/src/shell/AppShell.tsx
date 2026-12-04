@@ -1,5 +1,5 @@
-import { Download, Info } from 'lucide-react';
-import { useEffect, type ReactNode } from 'react';
+import { Info } from 'lucide-react';
+import { useEffect, useRef, type ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
 
@@ -7,6 +7,7 @@ import { barePages, pageContent } from '../pages';
 import { MeasureDescriptionsProvider } from '../pages/MeasureInfo';
 import { findCategory, type DashboardPage, type NavCategory } from './pages';
 import { BrandGuidelinesPage } from './BrandGuidelinesPage';
+import { ExportBriefButton } from './ExportBriefButton';
 import { Sidebar } from './Sidebar';
 import { useCurrentPage } from './use-route';
 
@@ -15,6 +16,7 @@ function SectionNav({ category, current }: { category: NavCategory; current: Das
   return (
     <nav
       aria-label={`${category.title} pages`}
+      data-export-ignore
       className="inline-flex rounded-lg border border-border bg-muted p-100"
     >
       {category.pages.map((page) => {
@@ -44,7 +46,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
   const page = useCurrentPage();
   const Content = pageContent[page.slug];
   const category = findCategory(page.slug);
-
+  const contentRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     document.title = `${page.title} · Red Barnet Executive Dashboard`;
   }, [page.title]);
@@ -76,18 +78,15 @@ export function AppShell({ children }: { children?: ReactNode }) {
                           <span className="font-semibold text-nav-active">{page.title}</span>
             </span>
           </nav>
-          <button
-            type="button"
-            className="ml-auto inline-flex h-9 shrink-0 items-center gap-200 rounded-lg border border-border bg-card px-300 text-300 leading-300 font-medium text-nav transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          >
-            <Download aria-hidden className="icon-size-200" />
-            Export brief
-          </button>
+          <ExportBriefButton
+            target={contentRef}
+            title={category ? `${category.title} / ${page.title}` : page.title}
+          />
         </header>
 
         <main className="min-h-0 flex-1 overflow-y-auto px-400 py-600 lg:px-800 lg:py-700">
           <MeasureDescriptionsProvider>
-          <div className="mx-auto max-w-[1400px]">
+          <div ref={contentRef} className="mx-auto max-w-[1400px]">
             <div className="flex flex-wrap items-end justify-between gap-300">
               <div className="min-w-0">
                 <div className="flex items-center gap-200">
