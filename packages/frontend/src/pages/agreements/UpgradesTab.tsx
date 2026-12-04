@@ -1,4 +1,5 @@
 import { formatKroner, formatKronerDecimal, formatNumber, formatPercent } from '../format';
+import { MeasureInfo } from '../MeasureInfo';
 import { formatRange } from './periods';
 import { PeriodBarChart } from './PeriodBarChart';
 import { PeriodLineChart } from './PeriodLineChart';
@@ -11,8 +12,14 @@ const points1 = (diff: number) => `${new Intl.NumberFormat('da-DK', { maximumFra
 
 const averageInfo =
   'How much an upgrade adds to an agreement’s monthly amount on average: the total monthly increase from upgrade events divided by the number of upgrades.';
-const shareInfo =
-  'Regular donors who upgraded their agreement, as a share of the base (regular donors from before 1 January). Calculated as upgraded donors from the base ÷ base donors, because the model’s “Upgrades (% of Base)” measure currently returns negative values.';
+const shareInfo = (
+  <MeasureInfo
+    measures={['Numer of upgraded Regular Donors (individuals)', 'Regular Donors (Base)']}
+    calculation="Upgraded donors from the base ÷ base donors, as agreed, because the model’s “Upgrades (% of Base)” measure currently returns negative values. Only upgraded donors whose agreement started before 1 January count."
+  />
+);
+const fullMeasure = 'Revenue Upgrades (Full Amount)';
+const extraMeasure = 'Revenue Upgrades (Only Upgraded Amount)';
 
 /** Revenue and behaviour of upgraded agreements. */
 export function UpgradesTab(props: TabProps) {
@@ -34,7 +41,7 @@ export function UpgradesTab(props: TabProps) {
           swatch="bg-chart-base"
           value={m && formatKroner(m.upgradeFull)}
           loading={kpi.loading}
-          info="All revenue from agreements that have been upgraded, including the amount donors gave before upgrading. Measure: Revenue Upgrades (Full Amount)."
+          info={<MeasureInfo measures={[fullMeasure]} />}
           detail={m && `${formatPercent(share(m.upgradeFull, m.revenue))} of agreement revenue`}
           delta={m && <DeltaBadge current={m.upgradeFull} previous={prev?.upgradeFull} label={kpi.compareLabel} />}
         />
@@ -44,7 +51,7 @@ export function UpgradesTab(props: TabProps) {
           swatch="bg-chart-emphasis"
           value={m && formatKroner(m.upgradeIncremental)}
           loading={kpi.loading}
-          info="Only the increase: the difference between the upgraded amount and what the donor gave before. Measure: Revenue Upgrades (Only Upgraded Amount)."
+          info={<MeasureInfo measures={[extraMeasure]} />}
           detail={m && `${formatPercent(share(m.upgradeIncremental, m.upgradeFull))} of upgraded agreements’ revenue`}
           delta={
             m && <DeltaBadge current={m.upgradeIncremental} previous={prev?.upgradeIncremental} label={kpi.compareLabel} />
@@ -97,7 +104,12 @@ export function UpgradesTab(props: TabProps) {
         id="upgrade-revenue-chart"
         title="Revenue from upgraded agreements"
         subtitle="The whole bar is revenue from upgraded agreements; red is the extra amount the upgrades added."
-        info="Grey is what upgraded donors gave before upgrading; red is the increase (Revenue Upgrades (Only Upgraded Amount)). Together they make Revenue Upgrades (Full Amount)."
+        info={
+          <MeasureInfo
+            measures={[fullMeasure, extraMeasure]}
+            calculation="The whole bar is the full amount; red is the upgraded amount, and grey what the donors gave before."
+          />
+        }
         actions={
           <Legend
             items={[

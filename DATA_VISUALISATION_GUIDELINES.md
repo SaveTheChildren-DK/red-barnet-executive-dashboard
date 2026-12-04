@@ -30,6 +30,13 @@ The same rules are shown on the **Data visualisation guidelines** page in the Ad
 ## KPI cards
 
 - A KPI shows the total for the chosen dates and the change against **the same dates last year**. With a period selected, it compares with the previous period instead.
-- Each KPI and chart has an info tip that says what the number means and which measure it comes from.
+- Each KPI and chart has an info tip (ⓘ) that explains the number.
+
+## Info tips
+
+- **Use the semantic model's description.** An info tip for a KPI or chart built on a measure shows the measure's name and its description from the semantic model, read live, unless the user asks for other wording. The app and Power BI then always explain a number the same way.
+- **Calculated values** start with one short line on how the app calculates them, followed by the name and description of each measure they use.
+- **Visuals built from model columns**, not measures, keep a short written explanation.
+- **Missing or wrong descriptions are fixed in the model**, not in the app, so every report benefits.
 
 Further guidelines will be added here as they are agreed.

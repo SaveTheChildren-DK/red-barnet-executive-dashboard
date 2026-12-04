@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
 import { barePages, pageContent } from '../pages';
+import { MeasureDescriptionsProvider } from '../pages/MeasureInfo';
 import { findCategory, type DashboardPage, type NavCategory } from './pages';
 import { BrandGuidelinesPage } from './BrandGuidelinesPage';
 import { Sidebar } from './Sidebar';
@@ -122,6 +123,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
         </header>
 
         <main className="min-h-0 flex-1 overflow-y-auto px-400 py-600 lg:px-800 lg:py-700">
+          <MeasureDescriptionsProvider>
           <div className="mx-auto max-w-[1400px]">
             <div className="flex flex-wrap items-end justify-between gap-300">
               <div className="min-w-0">
@@ -163,6 +165,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
               </section>
             )}
           </div>
+          </MeasureDescriptionsProvider>
         </main>
       </div>
     </div>

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import { formatKroner, formatPercent } from '../format';
+import { MeasureInfo } from '../MeasureInfo';
 import { formatRange } from './periods';
 import { PeriodBarChart } from './PeriodBarChart';
 import { PeriodLineChart } from './PeriodLineChart';
@@ -9,10 +10,9 @@ import { DashboardCard, DeltaBadge, KpiCard, Legend } from './ui';
 
 const share = (part: number, whole: number) => (whole ? (part / whole) * 100 : 0);
 
-const baseInfo =
-  'Revenue from donors who were already regular donors before 1 January of the year the payment falls in. The base resets every January.';
-const newInfo =
-  'Revenue from regular donors who joined after 1 January of the year the payment falls in, so they are not part of that year’s base.';
+const revenueMeasure = 'Revenue (Agreement Donations)';
+const baseMeasure = 'Revenue Base (Agreement Donations)';
+const newMeasure = 'Revenue New RG (Agreement Donations)';
 
 /** Agreement revenue split into the existing base and new regular donors. */
 export function OverviewTab(props: TabProps) {
@@ -31,7 +31,7 @@ export function OverviewTab(props: TabProps) {
           label="Agreement revenue"
           value={m && formatKroner(m.revenue)}
           loading={kpi.loading}
-          info="All revenue from agreement (regular) donations in the period. Measure: Revenue (Agreement Donations)."
+          info={<MeasureInfo measures={[revenueMeasure]} />}
           detail={kpi.scopeLabel}
           delta={m && <DeltaBadge current={m.revenue} previous={kpi.previous?.revenue} label={kpi.compareLabel} />}
         />
@@ -41,7 +41,7 @@ export function OverviewTab(props: TabProps) {
           swatch="bg-chart-base"
           value={m && formatKroner(m.base)}
           loading={kpi.loading}
-          info={`${baseInfo} Measure: Revenue Base (Agreement Donations).`}
+          info={<MeasureInfo measures={[baseMeasure]} />}
           detail={m && `${formatPercent(share(m.base, m.revenue))} of agreement revenue`}
           delta={m && <DeltaBadge current={m.base} previous={kpi.previous?.base} label={kpi.compareLabel} />}
         />
@@ -51,7 +51,7 @@ export function OverviewTab(props: TabProps) {
           swatch="bg-chart-emphasis"
           value={m && formatKroner(m.newRevenue)}
           loading={kpi.loading}
-          info={`${newInfo} Measure: Revenue New RG (Agreement Donations).`}
+          info={<MeasureInfo measures={[newMeasure]} />}
           detail={m && `${formatPercent(share(m.newRevenue, m.revenue))} of agreement revenue`}
           delta={
             m && <DeltaBadge current={m.newRevenue} previous={kpi.previous?.newRevenue} label={kpi.compareLabel} />
@@ -68,7 +68,7 @@ export function OverviewTab(props: TabProps) {
         id="origin-chart"
         title="Agreement revenue by donor origin"
         subtitle="Base and new donors per period. Click a bar to filter the page; click a legend item to focus it."
-        info={`${baseInfo} ${newInfo}`}
+        info={<MeasureInfo measures={[baseMeasure, newMeasure]} />}
         actions={
           <Legend
             focused={focused}
@@ -118,7 +118,12 @@ export function OverviewTab(props: TabProps) {
         id="new-share-chart"
         title="Share of revenue from new donors"
         subtitle="Grows through each year as new donors join, then resets in January when they become part of the base."
-        info={newInfo}
+        info={
+          <MeasureInfo
+            measures={[newMeasure, revenueMeasure]}
+            calculation="Revenue from new donors divided by all agreement revenue in each period."
+          />
+        }
         loading={!trend.data && !trend.error}
         refreshing={trend.isLoading && !!trend.data}
         error={trend.error}

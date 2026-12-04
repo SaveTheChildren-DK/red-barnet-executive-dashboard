@@ -9,11 +9,13 @@ import { defaultRange, estimatePeriods, formatRange, grainLabels, maxPeriods } f
 import { DashboardCard, DeltaBadge, KpiCard, SelectionChip } from '../agreements/ui';
 import { formatKroner, formatPercent, formatShort } from '../format';
 import { LoadingVisual } from '../LoadingVisual';
+import { MeasureInfo } from '../MeasureInfo';
 import { useSingleBounds, useSingleTotals, useSingleTrend, type SingleBounds } from './use-single-data';
 
 const grains: readonly Grain[] = ['year', 'month', 'week', 'day'];
 
-const revenueInfo = 'All revenue from single (one-off) donations. Measure: Revenue (Single Donations).';
+const revenue = ['Revenue (Single Donations)'];
+const revenueInfo = <MeasureInfo measures={revenue} />;
 
 /** Single donations dashboard: revenue over time with view-by buttons and a date slicer. */
 export function SingleDonationsDashboard() {
@@ -139,7 +141,12 @@ function Dashboard({ bounds }: { bounds: SingleBounds }) {
               label={`Average per ${grainName}`}
               value={average === undefined ? (trendLoading ? undefined : '–') : formatKroner(average)}
               loading={trendLoading}
-              info={`Single donation revenue in the range divided by the number of complete ${grainName}s. Incomplete ${grainName}s at the edges of the range are left out.`}
+              info={
+                <MeasureInfo
+                  measures={revenue}
+                  calculation={`Revenue in the range divided by the number of complete ${grainName}s. Incomplete ${grainName}s at the edges of the range are left out.`}
+                />
+              }
               detail={`Across ${full.length} complete ${grainName}${full.length === 1 ? '' : 's'}`}
               delta={
                 selectedPoint &&
@@ -153,7 +160,12 @@ function Dashboard({ bounds }: { bounds: SingleBounds }) {
               label={`Best ${grainName}`}
               value={best ? formatKroner(best.revenue) : trendLoading ? undefined : '–'}
               loading={trendLoading}
-              info={`The complete ${grainName} with the most single donation revenue in the range. Click it in the chart to filter the page to it.`}
+              info={
+                <MeasureInfo
+                  measures={revenue}
+                  calculation={`The complete ${grainName} with the most revenue in the range. Click it to filter the page to it.`}
+                />
+              }
               detail={
                 best && (
                   <button
@@ -209,7 +221,12 @@ function Dashboard({ bounds }: { bounds: SingleBounds }) {
             id="single-cumulative-chart"
             title="Cumulative single donation revenue"
             subtitle="Running total through the date range, to show how the year builds up."
-            info="Each point adds that period’s single donation revenue to all earlier periods in the range."
+            info={
+              <MeasureInfo
+                measures={revenue}
+                calculation="Each point adds that period’s revenue to all earlier periods in the range."
+              />
+            }
             loading={trendLoading}
             refreshing={trend.isLoading && !!trend.data}
             error={trend.error}

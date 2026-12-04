@@ -35,7 +35,16 @@ const rules = [
     items: [
       'A KPI shows the total for the chosen dates and the change against the same dates last year.',
       'With a period selected, the KPI compares with the previous period instead.',
-      'Each KPI and chart has an info tip that explains the number and its measure.',
+      'Each KPI and chart has an info tip (ⓘ) that explains the number.',
+    ],
+  },
+  {
+    title: 'Info tips',
+    items: [
+      'An info tip for a measure shows its name and its description from the semantic model, read live, unless the user asks for other wording.',
+      'Calculated values start with one short line on how they are calculated, then the description of each measure they use.',
+      'Visuals built from model columns, not measures, keep a short written explanation.',
+      'Missing or wrong descriptions are fixed in the semantic model, not in the app.',
     ],
   },
 ];

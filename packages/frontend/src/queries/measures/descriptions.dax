@@ -1,0 +1,8 @@
+// Name and description of every measure in the model that has a description.
+// INFO.VIEW.MEASURES needs only read access to the model.
+EVALUATE
+SELECTCOLUMNS(
+    FILTER(INFO.VIEW.MEASURES(), LEN([Description]) > 0),
+    "Name", [Name],
+    "Description", [Description]
+)
