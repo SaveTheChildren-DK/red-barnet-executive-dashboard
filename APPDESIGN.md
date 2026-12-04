@@ -8,7 +8,7 @@ Brand colours, logos and headline/body fonts live in `BRAND_GUIDELINES.md`. Char
 
 ```
 +------+--------------------------------------------+
-| logo | APP NAME | Section / Page                 |  top bar, 56px high
+| logo | APP NAME | Section / Page                 |  top bar, 64px high
 +------+--------------------------------------------+
 | nav  |                                            |
 | rail |  page content                              |
@@ -40,7 +40,7 @@ Brand colours, logos and headline/body fonts live in `BRAND_GUIDELINES.md`. Char
 
 ## Top bar
 
-- Height 56px (`h-14`), `card` background, a single bottom border.
+- Height 64px (`h-16`), `card` background, a single bottom border.
 - Left to right: **APP NAME** `|` Section `/` **Page**. "App Name" is the name of the app, for example "Executive Dashboard".
   - "APP NAME": 12px, extra bold (800), upper case, wide letter spacing (`tracking-widest`), colour `nav`.
   - `|` separator: `nav-muted`.
@@ -106,7 +106,7 @@ While their value loads, KPI cards show a single pulsing grey bar (`animate-puls
 
 1. Add the Inter weights 400, 500, 600 and 800 and the `font-data` family.
 2. Add the three nav colour tokens (light and dark) and the `.skeleton` shimmer to `global.css`.
-3. Build the 80px rail and the 56px top bar as described; give each page a `railLabel` when its title is too long for the rail.
+3. Build the 80px rail and the 64px top bar as described; give each page a `railLabel` when its title is too long for the rail.
 4. Gate admin pages by email, as in `shell/access.ts`.
 5. Use `DashboardSkeleton` for pages, `LoadingVisual` for charts and the top line for refreshes.
 6. Replace brand colours (primary red, accent) with the new brand's values; keep the structure.
