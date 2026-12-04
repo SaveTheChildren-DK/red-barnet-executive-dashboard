@@ -1,5 +1,5 @@
-import { Info, Menu, X } from 'lucide-react';
-import { useEffect, useState, type ReactNode } from 'react';
+import { Info } from 'lucide-react';
+import { useEffect, type ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
 
@@ -8,7 +8,6 @@ import { MeasureDescriptionsProvider } from '../pages/MeasureInfo';
 import { findCategory, type DashboardPage, type NavCategory } from './pages';
 import { BrandGuidelinesPage } from './BrandGuidelinesPage';
 import { Sidebar } from './Sidebar';
-import { ThemeToggle } from './ThemeToggle';
 import { useCurrentPage } from './use-route';
 
 /** Page navigator for the current section, shown to the right of the page title. */
@@ -45,8 +44,6 @@ export function AppShell({ children }: { children?: ReactNode }) {
   const page = useCurrentPage();
   const Content = pageContent[page.slug];
   const category = findCategory(page.slug);
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const [collapsed, setCollapsed] = useState(false);
 
   useEffect(() => {
     document.title = `${page.title} · Red Barnet Executive Dashboard`;
@@ -54,72 +51,31 @@ export function AppShell({ children }: { children?: ReactNode }) {
 
   return (
     <div className="flex h-full bg-background text-foreground">
-      <aside
-        className={cn(
-          'hidden shrink-0 border-r border-border transition-[width] duration-200 lg:block',
-          collapsed ? 'lg:w-20' : 'lg:w-80'
-        )}
-      >
-        <Sidebar
-          current={page}
-          collapsed={collapsed}
-          onToggle={() => setCollapsed((c) => !c)}
-        />
+      <aside className="w-20 shrink-0 border-r border-border">
+        <Sidebar current={page} />
       </aside>
 
-      <div
-        className={cn('fixed inset-0 z-40 lg:hidden', !drawerOpen && 'hidden')}
-        role="dialog"
-        aria-modal="true"
-        aria-label="Navigation"
-      >
-        <button
-          type="button"
-          aria-label="Close navigation"
-          className="absolute inset-0 bg-black/50"
-          onClick={() => setDrawerOpen(false)}
-        />
-        <aside className="relative h-full w-72 max-w-[85%] border-r border-border shadow-xl">
-          <button
-            type="button"
-            aria-label="Close navigation"
-            onClick={() => setDrawerOpen(false)}
-            className="absolute top-300 right-300 z-10 inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-hover"
-          >
-            <X className="icon-size-300" />
-          </button>
-          <Sidebar current={page} onNavigate={() => setDrawerOpen(false)} />
-        </aside>
-      </div>
-
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 shrink-0 items-center justify-between gap-300 border-b border-border bg-card px-400 lg:px-600">
-          <div className="flex min-w-0 items-center gap-300">
-            <button
-              type="button"
-              aria-label="Open navigation"
-              onClick={() => setDrawerOpen(true)}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border text-muted-foreground hover:bg-hover lg:hidden"
-            >
-              <Menu className="icon-size-300" />
-            </button>
-            <nav aria-label="Breadcrumb" className="truncate text-300 text-muted-foreground">
-              Executive dashboard
-              <span aria-hidden className="mx-200">
-                /
-              </span>
+        <header className="flex h-14 shrink-0 items-center border-b border-border bg-card px-400 lg:px-600">
+          <nav aria-label="Breadcrumb" className="flex min-w-0 items-center truncate text-300">
+            <span className="font-heading text-400 leading-400 font-black tracking-wide uppercase text-foreground">
+              Executive Dashboard
+            </span>
+            <span aria-hidden className="mx-300 text-muted-foreground">
+              |
+            </span>
+            <span className="truncate text-muted-foreground">
               {category && (
                 <>
-                  <span>{category.title}</span>
+                  {category.title}
                   <span aria-hidden className="mx-200">
                     /
                   </span>
                 </>
               )}
               <span className="font-black text-foreground">{page.title}</span>
-            </nav>
-          </div>
-          <ThemeToggle />
+            </span>
+          </nav>
         </header>
 
         <main className="min-h-0 flex-1 overflow-y-auto px-400 py-600 lg:px-800 lg:py-700">

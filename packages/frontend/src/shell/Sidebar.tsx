@@ -1,278 +1,99 @@
-import { useState } from 'react';
-import { createPortal } from 'react-dom';
-import { LayoutDashboard, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import type { ComponentType } from 'react';
 
 import { brandLogos } from '@/brand/tokens';
 import { cn } from '@/lib/utils';
 
-import { adminPages, navCategories, type DashboardPage, type NavCategory } from './pages';
+import { adminPages, navCategories, type DashboardPage } from './pages';
+import { ThemeToggle } from './ThemeToggle';
 import { UserCard } from './UserCard';
 import { useCanView } from './use-route';
 
-interface SidebarProps {
-  current: DashboardPage;
-  onNavigate?: () => void;
-  /** Icon-only rail on desktop. */
-  collapsed?: boolean;
-  /** Shows the collapse/expand toggle inside the sidebar when provided. */
-  onToggle?: () => void;
+interface RailItemProps {
+  href: string;
+  label: string;
+  title: string;
+  icon: ComponentType<{ className?: string }>;
+  active: boolean;
 }
 
-function NavLink({
-  page,
-  active,
-  onNavigate,
-  collapsed,
-}: {
-  page: DashboardPage;
-  active: boolean;
-  onNavigate?: () => void;
-  collapsed?: boolean;
-}) {
-  const visible = useCanView(page);
-  const [tipRect, setTipRect] = useState<DOMRect | null>(null);
-  if (!visible) return null;
-  const Icon = page.icon;
-
+/** Icon with its short label underneath. */
+function RailItem({ href, label, title, icon: Icon, active }: RailItemProps) {
   return (
     <li>
       <a
-        href={`#/${page.slug}`}
-        onClick={onNavigate}
+        href={href}
+        title={title}
+        aria-label={title}
         aria-current={active ? 'page' : undefined}
-        aria-label={collapsed ? page.title : undefined}
-        onMouseEnter={(e) => setTipRect(e.currentTarget.getBoundingClientRect())}
-        onMouseLeave={() => setTipRect(null)}
-        onFocus={(e) => setTipRect(e.currentTarget.getBoundingClientRect())}
-        onBlur={() => setTipRect(null)}
         className={cn(
-          'relative flex items-center gap-300 rounded-lg px-300 py-300 text-300 leading-300 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
-          collapsed && 'justify-center',
+          'flex flex-col items-center gap-100 rounded-xl px-100 py-200 text-200 leading-200 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
           active
             ? 'bg-accent font-black text-accent-foreground'
             : 'font-bold text-muted-foreground hover:bg-hover hover:text-foreground'
         )}
       >
-        {active && (
-          <span
-            aria-hidden
-            className="absolute top-200 bottom-200 left-0 w-100 rounded-full bg-primary"
-          />
-        )}
-        <Icon className="icon-size-300 shrink-0" />
-        <span className={cn('truncate', collapsed && 'sr-only')}>{page.title}</span>
+        <Icon className="icon-size-400 shrink-0" />
+        <span className="max-w-full truncate">{label}</span>
       </a>
-      {collapsed &&
-        tipRect &&
-        createPortal(
-          <div
-            role="tooltip"
-            style={{ top: tipRect.top + tipRect.height / 2, left: tipRect.right + 12 }}
-            className="pointer-events-none fixed z-50 -translate-y-1/2 rounded-lg border border-border bg-card px-300 py-200 text-200 leading-200 font-bold whitespace-nowrap text-foreground shadow-lg"
-          >
-            <span
-              aria-hidden
-              className="absolute top-1/2 -left-100 h-200 w-200 -translate-y-1/2 rotate-45 border-b border-l border-border bg-card"
-            />
-            {page.title}
-          </div>,
-          document.body
-        )}
     </li>
   );
 }
 
-function NavGroup({
-  label,
-  pages,
-  current,
-  onNavigate,
-  collapsed,
-}: {
-  label: string;
-  pages: readonly DashboardPage[];
-  current: DashboardPage;
-  onNavigate?: () => void;
-  collapsed?: boolean;
-}) {
+function AdminItem({ page, current }: { page: DashboardPage; current: DashboardPage }) {
+  const visible = useCanView(page);
+  if (!visible) return null;
   return (
-    <>
-      <p
-        className={cn(
-          'mb-200 px-300 text-200 font-medium tracking-wider text-muted-foreground uppercase',
-          collapsed && 'sr-only'
-        )}
-      >
-        {label}
-      </p>
-      <ul className="flex flex-col gap-100">
-        {pages.map((page) => (
-          <NavLink
-            key={page.slug}
-            page={page}
-            active={page.slug === current.slug}
-            onNavigate={onNavigate}
-            collapsed={collapsed}
-          />
-        ))}
-      </ul>
-    </>
+    <RailItem
+      href={`#/${page.slug}`}
+      label={page.railLabel ?? page.title}
+      title={page.title}
+      icon={page.icon}
+      active={page.slug === current.slug}
+    />
   );
 }
 
-/** A section links straight to its first page; its pages are chosen in the section navigator. */
-function CategoryGroup({
-  category,
-  current,
-  onNavigate,
-  collapsed,
-}: {
-  category: NavCategory;
-  current: DashboardPage;
-  onNavigate?: () => void;
-  collapsed?: boolean;
-}) {
-  const containsCurrent = category.pages.some((p) => p.slug === current.slug);
-  const [tipRect, setTipRect] = useState<DOMRect | null>(null);
-  const Icon = category.icon;
-
-  return (
-    <li>
-      <a
-        href={`#/${category.pages[0].slug}`}
-        onClick={onNavigate}
-        aria-current={containsCurrent ? 'page' : undefined}
-        aria-label={collapsed ? category.title : undefined}
-        onMouseEnter={(e) => setTipRect(e.currentTarget.getBoundingClientRect())}
-        onMouseLeave={() => setTipRect(null)}
-        onFocus={(e) => setTipRect(e.currentTarget.getBoundingClientRect())}
-        onBlur={() => setTipRect(null)}
-        className={cn(
-          'relative flex items-center gap-300 rounded-lg px-300 py-300 text-300 leading-300 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
-          collapsed && 'justify-center',
-          containsCurrent
-            ? 'bg-accent font-black text-accent-foreground'
-            : 'font-bold text-muted-foreground hover:bg-hover hover:text-foreground'
-        )}
-      >
-        {containsCurrent && (
-          <span aria-hidden className="absolute top-200 bottom-200 left-0 w-100 rounded-full bg-primary" />
-        )}
-        <Icon className="icon-size-300 shrink-0" />
-        <span className={cn('truncate', collapsed && 'sr-only')}>{category.title}</span>
-      </a>
-      {collapsed &&
-        tipRect &&
-        createPortal(
-          <div
-            role="tooltip"
-            style={{ top: tipRect.top + tipRect.height / 2, left: tipRect.right + 12 }}
-            className="pointer-events-none fixed z-50 -translate-y-1/2 rounded-lg border border-border bg-card px-300 py-200 text-200 leading-200 font-bold whitespace-nowrap text-foreground shadow-lg"
-          >
-            <span
-              aria-hidden
-              className="absolute top-1/2 -left-100 h-200 w-200 -translate-y-1/2 rotate-45 border-b border-l border-border bg-card"
-            />
-            {category.title}
-          </div>,
-          document.body
-        )}
-    </li>
-  );
-}
-
-export function Sidebar({ current, onNavigate, collapsed = false, onToggle }: SidebarProps) {
+/** Fixed icon rail: sections on top; admin pages, theme toggle and the user at the bottom. */
+export function Sidebar({ current }: { current: DashboardPage }) {
   const showAdmin = useCanView(adminPages[0]);
 
   return (
     <div className="flex h-full flex-col overflow-hidden bg-card">
-      {collapsed ? (
-        <div className="flex justify-center pt-500 pb-300">
-          <button
-            type="button"
-            onClick={onToggle}
-            title="Toggle sidebar"
-            aria-label="Toggle sidebar"
-            className="group relative inline-flex h-11 w-11 items-center justify-center rounded-lg hover:bg-hover"
-          >
-            <img
-              src={brandLogos.symbolColor}
-              alt=""
-              className="h-9 w-9 select-none transition-all duration-200 group-hover:scale-75 group-hover:opacity-0 dark:brightness-0 dark:invert"
-              draggable={false}
-            />
-            <PanelLeftOpen
-              aria-hidden
-              className="icon-size-300 absolute scale-75 text-muted-foreground opacity-0 transition-all duration-200 group-hover:scale-100 group-hover:opacity-100"
-            />
-          </button>
-        </div>
-      ) : (
-        <div className="flex items-center gap-300 px-400 pt-500 pb-300">
-          <img
-            src={brandLogos.symbolColor}
-            alt="Red Barnet"
-            className="h-9 w-9 shrink-0 select-none dark:brightness-0 dark:invert"
-            draggable={false}
-          />
-          <div className="flex min-w-0 flex-1 items-center gap-300 rounded-xl border border-border px-300 py-300">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent text-accent-foreground">
-              <LayoutDashboard className="icon-size-300" />
-            </span>
-            <span className="block truncate text-200 leading-200 font-black">Executive dashboard</span>
-          </div>
-          {onToggle && (
-            <button
-              type="button"
-              onClick={onToggle}
-              title="Toggle sidebar"
-              aria-label="Toggle sidebar"
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-hover"
-            >
-              <PanelLeftClose className="icon-size-300" />
-            </button>
-          )}
-        </div>
-      )}
+      <div className="flex justify-center pt-400 pb-300">
+        <img
+          src={brandLogos.symbolColor}
+          alt="Red Barnet"
+          className="h-9 w-9 select-none dark:brightness-0 dark:invert"
+          draggable={false}
+        />
+      </div>
 
-      <nav
-        aria-label="Dashboard pages"
-        className={cn('mt-600 flex-1 overflow-y-auto', collapsed ? 'px-300' : 'px-400')}
-      >
-        <ul className="flex flex-col gap-100">
+      <nav aria-label="Dashboard pages" className="mt-500 flex-1 overflow-y-auto px-200">
+        <ul className="flex flex-col gap-200">
           {navCategories.map((category) => (
-            <CategoryGroup
+            <RailItem
               key={category.id}
-              category={category}
-              current={current}
-              onNavigate={onNavigate}
-              collapsed={collapsed}
+              href={`#/${category.pages[0].slug}`}
+              label={category.title}
+              title={category.title}
+              icon={category.icon}
+              active={category.pages.some((p) => p.slug === current.slug)}
             />
           ))}
         </ul>
-        {showAdmin && (
-          <div className="mt-600">
-            <NavGroup
-              label="Admin"
-              pages={adminPages}
-              current={current}
-              onNavigate={onNavigate}
-              collapsed={collapsed}
-            />
-          </div>
-        )}
       </nav>
 
-      {!collapsed && (
-        <div className="m-400 rounded-xl bg-muted p-400">
-          <p className="font-heading text-400 leading-400 font-normal">More pages to come</p>
-          <p className="mt-100 text-200 leading-200 text-muted-foreground">
-            New dashboard topics will appear here as they are added.
-          </p>
-        </div>
-      )}
-
-      <UserCard collapsed={collapsed} />
+      <div className="flex flex-col items-center gap-300 px-200 pb-400">
+        {showAdmin && (
+          <ul className="flex w-full flex-col gap-200">
+            {adminPages.map((page) => (
+              <AdminItem key={page.slug} page={page} current={current} />
+            ))}
+          </ul>
+        )}
+        <ThemeToggle />
+        <UserCard />
+      </div>
     </div>
   );
 }
