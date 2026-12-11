@@ -1,7 +1,10 @@
+// Counts up to yesterday: today is incomplete and left out.
+DEFINE VAR _last = CALCULATE(MAX('Date'[Date]), 'Date'[CurrentDayOffset] = -1)
 EVALUATE
 SUMMARIZECOLUMNS(
     'Date'[Year],
     FILTER(VALUES('Date'[Year]), 'Date'[Year] <= YEAR(TODAY())),
+    FILTER(ALL('Date'[Date]), 'Date'[Date] <= _last),
     "Regular Donors", [Regular Donors],
     "Regular Donors (New)", [Regular Donors (New)],
     "Regular Donors (Base)", [Regular Donors (Base)],

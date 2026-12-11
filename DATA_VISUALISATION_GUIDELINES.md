@@ -32,6 +32,11 @@ The same rules are shown on the **Data visualisation guidelines** page in the Ad
 - A KPI shows the total for the chosen dates and the change against **the same dates last year**. With a period selected, it compares with the previous period instead.
 - Each KPI and chart has an info tip (ⓘ) that explains the number.
 
+## Periods
+
+- **Count up to yesterday.** Today is incomplete, so every visual, KPI card and comparison stops at the last complete day, never the current day.
+- **KPI cards default to year to date:** 1 January this year to yesterday, compared with the same dates the year before (for example 1 Jan – 3 Dec against 1 Jan – 3 Dec last year). If the user picks their own dates, the cards follow those.
+
 ## Info tips
 
 - **Use the semantic model's description.** An info tip for a KPI or chart built on a measure shows the measure's name and its description from the semantic model, read live, unless the user asks for other wording. The app and Power BI then always explain a number the same way.

@@ -72,7 +72,7 @@ function mondayOf(iso: string): string {
   return addDays(iso, -((day + 6) % 7));
 }
 
-/** The default range for a grain, ending on the model's today. */
+/** The default range for a grain, ending on the last complete day (`today` is that day: yesterday). */
 export function defaultRange(grain: Grain, today: string): DateRange {
   const t = parseIso(today);
   const y = t.getUTCFullYear();
@@ -89,11 +89,10 @@ export function defaultRange(grain: Grain, today: string): DateRange {
   }
 }
 
-/** Year to date for the KPI cards: 1 January to yesterday (today is incomplete, so it's left out). */
-export function ytdRange(today: string): DateRange {
-  const to = addDays(today, -1);
-  const year = parseIso(to).getUTCFullYear();
-  return { from: `${year}-01-01`, to };
+/** Year to date for the KPI cards: 1 January to the last complete day. */
+export function ytdRange(lastDay: string): DateRange {
+  const year = parseIso(lastDay).getUTCFullYear();
+  return { from: `${year}-01-01`, to: lastDay };
 }
 
 /** Roughly how many periods a range holds at a grain. */

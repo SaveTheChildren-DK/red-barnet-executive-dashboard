@@ -39,6 +39,14 @@ const rules = [
     ],
   },
   {
+    title: 'Periods',
+    items: [
+      'Count up to yesterday. Today is incomplete, so every visual, KPI card and comparison stops at the last complete day.',
+      'KPI cards default to year to date: 1 January this year to yesterday, compared with the same dates the year before.',
+      'If the user picks their own dates, the KPI cards follow those.',
+    ],
+  },
+  {
     title: 'Info tips',
     items: [
       'An info tip for a measure shows its name and its description from the semantic model, read live, unless the user asks for other wording.',
