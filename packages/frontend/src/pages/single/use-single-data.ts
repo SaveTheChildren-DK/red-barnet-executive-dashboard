@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 
-import { singleBounds, singleTotals, singleTrend, type DateRange, type Grain } from '@/queries';
+import { singleBounds, singleChannels, singleTotals, singleTrend, type DateRange, type Grain } from '@/queries';
 
 import { toPeriod, type Period } from '../agreements/periods';
 import { grainOfRow, iso, keyOf, num, useRows } from '../agreements/use-agreement-data';
@@ -22,8 +22,12 @@ export interface SinglePoint {
   revenue: number;
 }
 
-export function useSingleTrend(grain: Grain, range: DateRange, enabled = true) {
-  const query = enabled ? singleTrend(grain, range) : { connection: '', query: '' };
+export function useSingleChannels() {
+  return useRows(singleChannels(), (rows) => rows.map((r) => String(r['Deal Channel'] ?? '')).filter(Boolean));
+}
+
+export function useSingleTrend(grain: Grain, range: DateRange, enabled = true, channel: string | null = null) {
+  const query = enabled ? singleTrend(grain, range, channel) : { connection: '', query: '' };
   const result = useRows(query, (rows) => rows);
   return useMemo(() => {
     if (!enabled) return { ...result, data: undefined, isLoading: false, error: undefined };
@@ -35,8 +39,8 @@ export function useSingleTrend(grain: Grain, range: DateRange, enabled = true) {
   }, [result, grain, enabled]);
 }
 
-export function useSingleTotals(range: DateRange) {
-  return useRows(singleTotals(range), (rows) => ({
+export function useSingleTotals(range: DateRange, channel: string | null = null) {
+  return useRows(singleTotals(range, channel), (rows) => ({
     current: num(rows.find((r) => r.Period === 'Current')?.Revenue),
     previous: num(rows.find((r) => r.Period === 'Previous')?.Revenue),
   }));

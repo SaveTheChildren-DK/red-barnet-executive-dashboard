@@ -15,6 +15,7 @@ ADDCOLUMNS(
         CALCULATE(
             [Revenue (Single Donations)],
             FILTER(ALL('Date'[Date]), 'Date'[Date] >= f && 'Date'[Date] <= t),
-            FILTER(ALL('Fund'), 'Fund'[Fund Name] IN {"121001", "121013", "121021"})
+            FILTER(ALL('Fund'), 'Fund'[Fund Name] IN {"121001", "121013", "121021"}),
+            FILTER(ALL('Deal Channel'), {{CHANNEL}})
         )
 )

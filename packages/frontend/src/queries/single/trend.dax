@@ -8,6 +8,7 @@ SUMMARIZECOLUMNS(
     {{GRAIN}},
     FILTER(ALL('Date'[Date]), 'Date'[Date] >= _from && 'Date'[Date] <= _to),
     FILTER(ALL('Fund'), 'Fund'[Fund Name] IN {"121001", "121013", "121021"}),
+    FILTER(ALL('Deal Channel'), {{CHANNEL}}),
     "Start", MIN('Date'[Date]),
     "End", MAX('Date'[Date]),
     "Revenue", [Revenue (Single Donations)]

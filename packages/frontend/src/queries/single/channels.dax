@@ -1,0 +1,13 @@
+// Deal channels with single-donation revenue for funds 121001, 121013 and 121021, for the channel dropdown.
+EVALUATE
+FILTER(
+    ADDCOLUMNS(
+        VALUES('Deal Channel'[Deal Channel]),
+        "Revenue", CALCULATE(
+            [Revenue (Single Donations)],
+            FILTER(ALL('Fund'), 'Fund'[Fund Name] IN {"121001", "121013", "121021"})
+        )
+    ),
+    NOT ISBLANK([Revenue])
+)
+ORDER BY 'Deal Channel'[Deal Channel]

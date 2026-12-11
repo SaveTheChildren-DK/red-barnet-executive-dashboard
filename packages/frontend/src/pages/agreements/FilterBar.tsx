@@ -1,4 +1,5 @@
 import { CalendarRange, RotateCcw } from 'lucide-react';
+import type { ReactNode } from 'react';
 
 import type { DateRange, Grain } from '@/queries';
 
@@ -23,13 +24,15 @@ interface FilterBarProps {
   idPrefix: string;
   /** Omit to hide the from/to date slicer and always use the grain's default range. */
   dates?: DateSlicer;
+  /** Extra filter controls, shown after the date slicer. */
+  children?: ReactNode;
 }
 
-const inputClass =
+export const inputClass =
   'h-9 rounded-lg border border-input bg-card px-200 font-data text-300 leading-300 font-medium text-foreground transition-colors hover:border-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring [color-scheme:light] dark:[color-scheme:dark]';
 
 /** View-by buttons and an optional from/to date slicer. */
-export function FilterBar({ grains, grain, onGrainChange, range, idPrefix, dates }: FilterBarProps) {
+export function FilterBar({ grains, grain, onGrainChange, range, idPrefix, dates, children }: FilterBarProps) {
   const grainOptions = grains.map((g) => ({ value: g, label: grainLabels[g] }));
 
   return (
@@ -40,6 +43,7 @@ export function FilterBar({ grains, grain, onGrainChange, range, idPrefix, dates
       </div>
 
       {dates && <DateInputs range={range} grain={grain} idPrefix={idPrefix} {...dates} />}
+      {children}
       <span className="sr-only" aria-live="polite">
         Showing {formatRange(range)} by {grainLabels[grain].toLowerCase()}.
       </span>

@@ -1,8 +1,9 @@
 import { useMemo, useState, type KeyboardEvent } from 'react';
 
 import type { DateRange, Grain } from '@/queries';
+import { cn } from '@/lib/utils';
 
-import { FilterBar } from '../agreements/FilterBar';
+import { FilterBar, inputClass } from '../agreements/FilterBar';
 import { PeriodBarChart } from '../agreements/PeriodBarChart';
 import { PeriodLineChart } from '../agreements/PeriodLineChart';
 import { defaultRange, estimatePeriods, formatRange, grainLabels, maxPeriods, ytdRange } from '../agreements/periods';
@@ -10,12 +11,46 @@ import { DashboardCard, DeltaBadge, KpiCard, SelectionChip } from '../agreements
 import { formatKroner, formatKronerPrecise, formatPercent, formatShort } from '../format';
 import { DashboardSkeleton } from '../LoadingVisual';
 import { MeasureInfo } from '../MeasureInfo';
-import { useSingleBounds, useSingleTotals, useSingleTrend, type SingleBounds } from './use-single-data';
+import { useSingleBounds, useSingleChannels, useSingleTotals, useSingleTrend, type SingleBounds } from './use-single-data';
 
 const grains: readonly Grain[] = ['year', 'month', 'week', 'day'];
 
 const revenue = ['Revenue (Single Donations)'];
 const revenueInfo = <MeasureInfo measures={revenue} />;
+
+const allChannels = '__all__';
+
+/** Dropdown that limits the page to one deal channel. */
+function ChannelSelect({ value, onChange }: { value: string | null; onChange: (channel: string | null) => void }) {
+  const channels = useSingleChannels();
+  const options = channels.data ?? (value ? [value] : []);
+  return (
+    <div className="flex items-center gap-200">
+      <label htmlFor="single-channel" className="text-300 leading-300 font-bold text-muted-foreground">
+        Deal channel
+      </label>
+      <select
+        id="single-channel"
+        value={value ?? allChannels}
+        onChange={(e) => onChange(e.target.value === allChannels ? null : e.target.value)}
+        disabled={!channels.data && !channels.error}
+        className={cn(inputClass, 'min-w-48 pr-200')}
+      >
+        <option value={allChannels}>All channels</option>
+        {options.map((channel) => (
+          <option key={channel} value={channel}>
+            {channel}
+          </option>
+        ))}
+      </select>
+      {channels.error && (
+        <span role="alert" className="text-200 leading-200 font-bold text-primary">
+          Could not load the channels.
+        </span>
+      )}
+    </div>
+  );
+}
 
 const fundFilters = [
   { code: '121001', name: 'Privat frie midler' },
@@ -24,7 +59,7 @@ const fundFilters = [
 ];
 
 /** Explains the fund filter that every number on the page is limited to. */
-function FundFilterNote() {
+function FundFilterNote({ channel }: { channel: string | null }) {
   return (
     <section
       aria-labelledby="single-fund-filter-title"
@@ -36,6 +71,9 @@ function FundFilterNote() {
       <p className="mt-100 text-300 leading-300 text-muted-foreground">
         All numbers and charts on this page only include single donations given to these funds. Gifts to other funds are
         left out, so totals here are lower than the total for all single donations.
+      </p>
+      <p className="mt-100 text-300 leading-300 text-muted-foreground">
+        Deal channel: <span className="font-bold text-foreground">{channel ?? 'All channels'}</span>
       </p>
       <ul className="mt-300 flex flex-wrap gap-200">
         {fundFilters.map((fund) => (
@@ -71,11 +109,12 @@ function Dashboard({ bounds }: { bounds: SingleBounds }) {
   const [grain, setGrain] = useState<Grain>('month');
   const [custom, setCustom] = useState<DateRange | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
+  const [channel, setChannel] = useState<string | null>(null);
 
   const range = custom ?? defaultRange(grain, bounds.today);
   // KPI cards show year to date unless the user picks their own dates.
   const kpiRange = custom ?? ytdRange(bounds.today);
-  const filterKey = `${grain}|${range.from}|${range.to}`;
+  const filterKey = `${grain}|${range.from}|${range.to}|${channel}`;
   const [lastFilterKey, setLastFilterKey] = useState(filterKey);
   if (filterKey !== lastFilterKey) {
     setLastFilterKey(filterKey);
@@ -83,8 +122,8 @@ function Dashboard({ bounds }: { bounds: SingleBounds }) {
   }
 
   const tooMany = estimatePeriods(grain, range) > maxPeriods;
-  const trend = useSingleTrend(grain, range, !tooMany);
-  const totals = useSingleTotals(kpiRange);
+  const trend = useSingleTrend(grain, range, !tooMany, channel);
+  const totals = useSingleTotals(kpiRange, channel);
 
   const points = useMemo(() => trend.data ?? [], [trend.data]);
   const periods = points.map((p) => p.period);
@@ -119,11 +158,19 @@ function Dashboard({ bounds }: { bounds: SingleBounds }) {
         range={range}
         idPrefix="single"
         dates={{ isCustom: custom !== null, onRangeChange: setCustom, min: bounds.first, max: bounds.today }}
-      />
+      >
+        <ChannelSelect value={channel} onChange={setChannel} />
+      </FilterBar>
 
       <div className="flex min-h-7 flex-wrap items-center gap-200 text-300 leading-300 font-medium text-muted-foreground">
         <span>
           Showing <strong className="font-bold text-foreground">{formatRange(range)}</strong> by {grainName}
+          {channel && (
+            <>
+              {' '}
+              · deal channel <strong className="font-bold text-foreground">{channel}</strong>
+            </>
+          )}
         </span>
         {selectedPoint && (
           <>
@@ -276,7 +323,7 @@ function Dashboard({ bounds }: { bounds: SingleBounds }) {
               height={240}
             />
           </DashboardCard>
-          <FundFilterNote />
+          <FundFilterNote channel={channel} />
         </>
       )}
     </div>
