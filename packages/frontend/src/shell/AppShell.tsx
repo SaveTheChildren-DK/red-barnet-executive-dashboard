@@ -80,6 +80,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
           </nav>
           <ExportBriefButton
             target={contentRef}
+            verified={page.verified === true}
             title={category ? `${category.title} / ${page.title}` : page.title}
           />
         </header>

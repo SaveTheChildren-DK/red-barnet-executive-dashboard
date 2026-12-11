@@ -22,6 +22,8 @@ export interface DashboardPage {
   railLabel?: string;
   /** When set, only these emails see the page and its navigation entry. */
   allowedEmails?: readonly string[];
+  /** True once the page's data and visuals are validated and signed off. */
+  verified?: boolean;
 }
 
 export interface NavCategory {
@@ -62,6 +64,7 @@ export const navCategories: readonly NavCategory[] = [
         title: 'Single donations',
         description: 'One-time gifts across all channels.',
         icon: Receipt,
+        verified: true,
       },
       {
         slug: 'agreement-donations',
