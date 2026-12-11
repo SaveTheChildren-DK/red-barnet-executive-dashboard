@@ -19,7 +19,7 @@ const revenueInfo = <MeasureInfo measures={revenue} />;
 
 const fundFilters = [
   { code: '121001', name: 'Privat frie midler' },
-  { code: '121013', name: '' },
+  { code: '121013', name: 'No Fund Description' },
   { code: '121021', name: 'One-off støtter private bidrag FM' },
 ];
 
@@ -44,7 +44,7 @@ function FundFilterNote() {
             className="inline-flex items-center gap-200 rounded-full border border-border bg-muted px-300 py-100 font-data text-200 leading-200"
           >
             <span className="font-bold text-foreground">{fund.code}</span>
-            {fund.name && <span className="text-muted-foreground">{fund.name}</span>}
+            <span className="text-muted-foreground">{fund.name}</span>
           </li>
         ))}
       </ul>
