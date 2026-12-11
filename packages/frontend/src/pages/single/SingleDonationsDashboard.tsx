@@ -159,7 +159,7 @@ function Dashboard({ bounds }: { bounds: SingleBounds }) {
         idPrefix="single"
         dates={{ isCustom: custom !== null, onRangeChange: setCustom, min: bounds.first, max: bounds.today }}
       >
-        <div className="flex flex-col gap-200">
+        <div className="flex flex-col gap-300">
           <span className="text-300 leading-300 font-medium text-muted-foreground">
             Showing <strong className="font-bold text-foreground">{formatRange(range)}</strong> by {grainName}
           </span>
