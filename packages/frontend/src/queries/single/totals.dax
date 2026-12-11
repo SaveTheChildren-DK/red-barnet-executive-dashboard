@@ -1,4 +1,4 @@
-// Single-donation revenue for {{FROM}} to {{TO}} ("Current") and the same dates one year earlier ("Previous").
+// Single-donation revenue for {{FROM}} to {{TO}} ("Current") and the same dates one year earlier ("Previous"), for funds 121001, 121013 and 121021.
 DEFINE
     VAR _from = {{FROM}}
     VAR _to = {{TO}}
@@ -12,5 +12,9 @@ EVALUATE
 ADDCOLUMNS(
     _periods,
     "Revenue", VAR f = [From] VAR t = [To] RETURN
-        CALCULATE([Revenue (Single Donations)], FILTER(ALL('Date'[Date]), 'Date'[Date] >= f && 'Date'[Date] <= t))
+        CALCULATE(
+            [Revenue (Single Donations)],
+            FILTER(ALL('Date'[Date]), 'Date'[Date] >= f && 'Date'[Date] <= t),
+            FILTER(ALL('Fund'), 'Fund'[Fund Name] IN {"121001", "121013", "121021"})
+        )
 )

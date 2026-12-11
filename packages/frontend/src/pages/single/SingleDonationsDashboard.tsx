@@ -17,6 +17,41 @@ const grains: readonly Grain[] = ['year', 'month', 'week', 'day'];
 const revenue = ['Revenue (Single Donations)'];
 const revenueInfo = <MeasureInfo measures={revenue} />;
 
+const fundFilters = [
+  { code: '121001', name: 'Privat frie midler' },
+  { code: '121013', name: '' },
+  { code: '121021', name: 'One-off støtter private bidrag FM' },
+];
+
+/** Explains the fund filter that every number on the page is limited to. */
+function FundFilterNote() {
+  return (
+    <section
+      aria-labelledby="single-fund-filter-title"
+      className="rounded-2xl border border-border bg-card p-500"
+    >
+      <h3 id="single-fund-filter-title" className="font-heading text-400 leading-400 font-semibold tracking-wide uppercase">
+        Fund filters on this page
+      </h3>
+      <p className="mt-100 text-300 leading-300 text-muted-foreground">
+        All numbers and charts on this page only include single donations given to these funds. Gifts to other funds are
+        left out, so totals here are lower than the total for all single donations.
+      </p>
+      <ul className="mt-300 flex flex-wrap gap-200">
+        {fundFilters.map((fund) => (
+          <li
+            key={fund.code}
+            className="inline-flex items-center gap-200 rounded-full border border-border bg-muted px-300 py-100 font-data text-200 leading-200"
+          >
+            <span className="font-bold text-foreground">{fund.code}</span>
+            {fund.name && <span className="text-muted-foreground">{fund.name}</span>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 /** Single donations dashboard: revenue over time with view-by buttons and a date slicer. */
 export function SingleDonationsDashboard() {
   const bounds = useSingleBounds();
@@ -241,6 +276,7 @@ function Dashboard({ bounds }: { bounds: SingleBounds }) {
               height={240}
             />
           </DashboardCard>
+          <FundFilterNote />
         </>
       )}
     </div>
