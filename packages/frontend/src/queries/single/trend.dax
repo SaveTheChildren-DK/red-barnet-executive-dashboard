@@ -1,4 +1,4 @@
-// Single-donation revenue per period ({{GRAIN}}) between {{FROM}} and {{TO}}.
+// Single-donation revenue per period ({{GRAIN}}) between {{FROM}} and {{TO}}, for funds 121001, 121013 and 121021.
 DEFINE
     VAR _from = {{FROM}}
     VAR _to = {{TO}}
@@ -7,6 +7,7 @@ EVALUATE
 SUMMARIZECOLUMNS(
     {{GRAIN}},
     FILTER(ALL('Date'[Date]), 'Date'[Date] >= _from && 'Date'[Date] <= _to),
+    FILTER(ALL('Fund'), 'Fund'[Fund Name] IN {"121001", "121013", "121021"}),
     "Start", MIN('Date'[Date]),
     "End", MAX('Date'[Date]),
     "Revenue", [Revenue (Single Donations)]

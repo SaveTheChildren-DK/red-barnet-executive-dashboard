@@ -184,7 +184,7 @@ function Dashboard({ bounds }: { bounds: SingleBounds }) {
           <DashboardCard
             id="single-revenue-chart"
             title="Single donation revenue"
-            subtitle={`Revenue per ${grainName}. Click a bar to filter the page; press Esc to clear.`}
+            subtitle={`Revenue per ${grainName} for funds 121001, 121013 and 121021. Click a bar to filter the page; press Esc to clear.`}
             info={revenueInfo}
             loading={trendLoading}
             refreshing={trend.isLoading && !!trend.data}
