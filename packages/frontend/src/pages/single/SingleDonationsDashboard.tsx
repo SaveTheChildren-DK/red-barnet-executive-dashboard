@@ -7,7 +7,7 @@ import { PeriodBarChart } from '../agreements/PeriodBarChart';
 import { PeriodLineChart } from '../agreements/PeriodLineChart';
 import { defaultRange, estimatePeriods, formatRange, grainLabels, maxPeriods, ytdRange } from '../agreements/periods';
 import { DashboardCard, DeltaBadge, KpiCard, SelectionChip } from '../agreements/ui';
-import { formatKroner, formatPercent, formatShort } from '../format';
+import { formatKroner, formatKronerPrecise, formatPercent, formatShort } from '../format';
 import { DashboardSkeleton } from '../LoadingVisual';
 import { MeasureInfo } from '../MeasureInfo';
 import { useSingleBounds, useSingleTotals, useSingleTrend, type SingleBounds } from './use-single-data';
@@ -205,7 +205,7 @@ function Dashboard({ bounds }: { bounds: SingleBounds }) {
               ]}
               selected={selected}
               onSelect={setSelected}
-              formatValue={formatKroner}
+              formatValue={formatKronerPrecise}
               tooltipRows={(i) => [
                 { label: 'Share of range', value: formatPercent(rangeTotal ? (points[i].revenue / rangeTotal) * 100 : 0) },
               ]}
@@ -235,9 +235,9 @@ function Dashboard({ bounds }: { bounds: SingleBounds }) {
               seriesLabel="Running total"
               selected={selected}
               onSelect={setSelected}
-              formatValue={formatKroner}
+              formatValue={formatKronerPrecise}
               formatAxis={formatShort}
-              tooltipRows={(i) => [{ label: `This ${grainName}`, value: formatKroner(points[i].revenue) }]}
+              tooltipRows={(i) => [{ label: `This ${grainName}`, value: formatKronerPrecise(points[i].revenue) }]}
               height={240}
             />
           </DashboardCard>

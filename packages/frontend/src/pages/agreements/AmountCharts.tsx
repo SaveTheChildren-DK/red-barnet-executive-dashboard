@@ -1,8 +1,8 @@
-﻿import { useState, type KeyboardEvent } from 'react';
+import { useState, type KeyboardEvent } from 'react';
 
 import { cn } from '@/lib/utils';
 
-import { formatKroner, formatNumber, formatPercent, formatShort } from '../format';
+import { formatKronerPrecise, formatNumber, formatPercent, formatShort } from '../format';
 import type { AmountBar } from './amounts';
 import { niceTicks, useWidth } from './chart-utils';
 import { ChartTooltip } from './ui';
@@ -156,7 +156,7 @@ export function ParetoChart({
           note={bars[hover].amount === null ? undefined : bars[hover].key === selected ? 'Click again to clear the selection.' : 'Click to highlight this amount across the page.'}
           rows={[
             { label: 'Active agreements', value: formatNumber(bars[hover].count) },
-            { label: 'Monthly value', value: formatKroner(bars[hover].value) },
+            { label: 'Monthly value', value: formatKronerPrecise(bars[hover].value) },
             { label: 'Share of value', value: formatPercent(shares[hover]), swatch: 'bg-chart-base', strong: true },
             { label: 'Cumulative share', value: formatPercent(cumulative[hover]), swatch: 'bg-chart-emphasis' },
           ]}

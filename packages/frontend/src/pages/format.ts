@@ -41,6 +41,14 @@ export function formatKroner(value: number): string {
   return `${numberFormat.format(Math.round(value))} kr.`;
 }
 
+const threeDecimals = new Intl.NumberFormat('da-DK', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+
+/** Kroner for chart tooltips: "3,912 mio. kr." from a million, otherwise "352.464 kr.". */
+export function formatKronerPrecise(value: number): string {
+  if (Math.abs(value) >= 1_000_000) return `${threeDecimals.format(value / 1_000_000)} mio. kr.`;
+  return formatKroner(value);
+}
+
 /** Kroner with one decimal for averages: "32,4 kr.". */
 export function formatKronerDecimal(value: number): string {
   return `${oneDecimal.format(value)} kr.`;

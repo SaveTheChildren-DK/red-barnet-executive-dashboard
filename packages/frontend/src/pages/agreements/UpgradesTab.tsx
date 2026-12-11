@@ -1,4 +1,4 @@
-import { formatKroner, formatKronerDecimal, formatNumber, formatPercent } from '../format';
+import { formatKroner, formatKronerDecimal, formatKronerPrecise, formatNumber, formatPercent } from '../format';
 import { MeasureInfo } from '../MeasureInfo';
 import { formatRange } from './periods';
 import { PeriodBarChart } from './PeriodBarChart';
@@ -144,7 +144,7 @@ export function UpgradesTab(props: TabProps) {
           ]}
           selected={selected}
           onSelect={onSelect}
-          formatValue={formatKroner}
+          formatValue={formatKronerPrecise}
           height={320}
         />
       </DashboardCard>
@@ -171,7 +171,7 @@ export function UpgradesTab(props: TabProps) {
             formatAxis={(v) => `${formatNumber(Math.round(v))} kr.`}
             tooltipRows={(i) => [
               { label: 'Upgrades', value: formatNumber(points[i].upgrades) },
-              { label: 'Total monthly increase', value: formatKroner(points[i].upgradeMrr) },
+              { label: 'Total monthly increase', value: formatKronerPrecise(points[i].upgradeMrr) },
             ]}
           />
         </DashboardCard>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { formatKroner, formatPercent } from '../format';
+import { formatKroner, formatKronerPrecise, formatPercent } from '../format';
 import { MeasureInfo } from '../MeasureInfo';
 import { formatRange } from './periods';
 import { PeriodBarChart } from './PeriodBarChart';
@@ -106,7 +106,7 @@ export function OverviewTab(props: TabProps) {
           focusedSeries={focused}
           selected={selected}
           onSelect={onSelect}
-          formatValue={formatKroner}
+          formatValue={formatKronerPrecise}
           tooltipRows={(i) => [
             { label: 'Share from new', value: formatPercent(share(points[i].newRevenue, points[i].revenue)) },
           ]}
@@ -139,8 +139,8 @@ export function OverviewTab(props: TabProps) {
           formatValue={formatPercent}
           formatAxis={(v) => formatPercent(v).replace(',0 %', ' %')}
           tooltipRows={(i) => [
-            { label: 'New donors', value: formatKroner(points[i].newRevenue) },
-            { label: 'Agreement revenue', value: formatKroner(points[i].revenue) },
+            { label: 'New donors', value: formatKronerPrecise(points[i].newRevenue) },
+            { label: 'Agreement revenue', value: formatKronerPrecise(points[i].revenue) },
           ]}
           height={240}
         />
