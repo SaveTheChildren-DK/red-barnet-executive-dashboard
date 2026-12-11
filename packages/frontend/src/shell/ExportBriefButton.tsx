@@ -13,6 +13,8 @@ interface ExportBriefButtonProps {
   title: string;
   /** Whether the page's data is validated and signed off. */
   verified?: boolean;
+  /** Show the verified / under construction status. Off for admin pages. */
+  showStatus?: boolean;
 }
 
 /** Top bar status: verified pages in green, the rest as under construction in mustard. */
@@ -43,7 +45,7 @@ function PageStatus({ verified }: { verified: boolean }) {
 }
 
 /** Downloads a one-page PDF brief of the current page with its filters and selections. */
-export function ExportBriefButton({ target, title, verified = false }: ExportBriefButtonProps) {
+export function ExportBriefButton({ target, title, verified = false, showStatus = true }: ExportBriefButtonProps) {
   const { isDark } = useTheme();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -76,7 +78,7 @@ export function ExportBriefButton({ target, title, verified = false }: ExportBri
           The brief could not be created. Try again.
         </span>
       )}
-      <PageStatus verified={verified} />
+      {showStatus && <PageStatus verified={verified} />}
       <button
         type="button"
         onClick={run}
