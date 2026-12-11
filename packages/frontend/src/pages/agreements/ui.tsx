@@ -290,7 +290,7 @@ export function ChartTooltip({
   rows: TooltipRow[];
   note?: string;
 }) {
-  const width = 220;
+  const width = 260;
   const left = Math.min(Math.max(x - width / 2, 0), Math.max(containerWidth - width, 0));
   return (
     <div
@@ -302,11 +302,11 @@ export function ChartTooltip({
       <dl className="mt-100 space-y-100-nudge font-data text-200 leading-200">
         {rows.map((row) => (
           <div key={row.label} className="flex items-center justify-between gap-300">
-            <dt className="flex items-center gap-100 text-muted-foreground">
-              {row.swatch && <span aria-hidden className={cn('h-2 w-2 rounded-sm', row.swatch)} />}
+            <dt className="flex items-center gap-100 whitespace-nowrap text-muted-foreground">
+              {row.swatch && <span aria-hidden className={cn('h-2 w-2 shrink-0 rounded-sm', row.swatch)} />}
               {row.label}
             </dt>
-            <dd className={cn('text-foreground', row.strong ? 'font-bold' : 'font-medium')}>{row.value}</dd>
+            <dd className={cn('whitespace-nowrap text-foreground', row.strong ? 'font-bold' : 'font-medium')}>{row.value}</dd>
           </div>
         ))}
       </dl>
