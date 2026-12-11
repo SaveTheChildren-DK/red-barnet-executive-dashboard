@@ -159,27 +159,20 @@ function Dashboard({ bounds }: { bounds: SingleBounds }) {
         idPrefix="single"
         dates={{ isCustom: custom !== null, onRangeChange: setCustom, min: bounds.first, max: bounds.today }}
       >
-        <ChannelSelect value={channel} onChange={setChannel} />
+        <div className="flex flex-col gap-100">
+          <span className="text-300 leading-300 font-medium text-muted-foreground">
+            Showing <strong className="font-bold text-foreground">{formatRange(range)}</strong> by {grainName}
+          </span>
+          <ChannelSelect value={channel} onChange={setChannel} />
+        </div>
       </FilterBar>
 
-      <div className="flex min-h-7 flex-wrap items-center gap-200 text-300 leading-300 font-medium text-muted-foreground">
-        <span>
-          Showing <strong className="font-bold text-foreground">{formatRange(range)}</strong> by {grainName}
-          {channel && (
-            <>
-              {' '}
-              · deal channel <strong className="font-bold text-foreground">{channel}</strong>
-            </>
-          )}
-        </span>
-        {selectedPoint && (
-          <>
-            <span aria-hidden>·</span>
-            <span className="font-bold">Filtered to</span>
-            <SelectionChip label={selectedPoint.period.long} onClear={() => setSelected(null)} />
-          </>
-        )}
-      </div>
+      {selectedPoint && (
+        <div className="flex min-h-7 flex-wrap items-center gap-200 text-300 leading-300 font-medium text-muted-foreground">
+          <span className="font-bold">Filtered to</span>
+          <SelectionChip label={selectedPoint.period.long} onClear={() => setSelected(null)} />
+        </div>
+      )}
 
       {tooMany ? (
         <p role="alert" className="rounded-2xl border border-border bg-card p-500 text-300 leading-300 font-bold">
