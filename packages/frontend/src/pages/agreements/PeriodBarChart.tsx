@@ -86,7 +86,6 @@ export function PeriodBarChart({
   const cx = (i: number) => marginLeft + pitch * i + pitch / 2;
   const every = labelEvery(pitch, periods[0]?.label.length > 3 ? 44 : 32);
   const showValues = pitch >= 48;
-  const hasPartial = periods.some((p) => p.partial);
   const interactive = count <= 120;
 
   const select = (i: number) => {
@@ -317,11 +316,6 @@ export function PeriodBarChart({
             ...(tooltipRows?.(hover) ?? []),
           ]}
         />
-      )}
-      {hasPartial && (
-        <p className="mt-100 text-100 leading-100 font-medium text-muted-foreground">
-          Lighter bars are incomplete periods cut short by the date range.
-        </p>
       )}
     </div>
   );
