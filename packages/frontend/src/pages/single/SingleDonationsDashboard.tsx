@@ -1,9 +1,12 @@
+import { Info, RotateCcw, SlidersHorizontal } from 'lucide-react';
 import { useMemo, useState, type KeyboardEvent } from 'react';
 
+import { useSessionState } from '@/hooks/use-session-state';
 import type { DateRange, Grain } from '@/queries';
 import { cn } from '@/lib/utils';
 
 import { FilterBar, inputClass } from '../agreements/FilterBar';
+import { PagePopover, iconButtonClass } from './PagePopover';
 import { PeriodBarChart } from '../agreements/PeriodBarChart';
 import { PeriodLineChart } from '../agreements/PeriodLineChart';
 import { defaultRange, estimatePeriods, formatRange, grainLabels, maxPeriods, ytdRange } from '../agreements/periods';
@@ -25,7 +28,7 @@ function ChannelSelect({ value, onChange }: { value: string | null; onChange: (c
   const channels = useSingleChannels();
   const options = channels.data ?? (value ? [value] : []);
   return (
-    <div className="flex items-center gap-200">
+    <div className="flex flex-col gap-200">
       <label htmlFor="single-channel" className="text-300 leading-300 font-bold text-muted-foreground">
         Deal channel
       </label>
@@ -34,7 +37,7 @@ function ChannelSelect({ value, onChange }: { value: string | null; onChange: (c
         value={value ?? allChannels}
         onChange={(e) => onChange(e.target.value === allChannels ? null : e.target.value)}
         disabled={!channels.data && !channels.error}
-        className={cn(inputClass, 'min-w-48 pr-200')}
+        className={cn(inputClass, 'w-full pr-200')}
       >
         <option value={allChannels}>All channels</option>
         {options.map((channel) => (
@@ -58,22 +61,16 @@ const fundFilters = [
   { code: '121021', name: 'One-off støtter private bidrag FM' },
 ];
 
-/** Explains the fund filter that every number on the page is limited to. */
-function FundFilterNote({ channel }: { channel: string | null }) {
+/** Explains the default filters that every number on the page is limited to. */
+function DefaultFilterInfo() {
   return (
-    <section
-      aria-labelledby="single-fund-filter-title"
-      className="rounded-2xl border border-border bg-card p-500"
-    >
-      <h3 id="single-fund-filter-title" className="font-heading text-400 leading-400 font-semibold tracking-wide uppercase">
-        Fund filters on this page
+    <div>
+      <h3 className="font-heading text-300 leading-300 font-semibold tracking-wide uppercase">
+        Default filters on this page
       </h3>
-      <p className="mt-100 text-300 leading-300 text-muted-foreground">
+      <p className="mt-200 text-300 leading-300 text-muted-foreground">
         All numbers and charts on this page only include single donations given to these funds. Gifts to other funds are
-        left out, so totals here are lower than the total for all single donations.
-      </p>
-      <p className="mt-100 text-300 leading-300 text-muted-foreground">
-        Deal channel: <span className="font-bold text-foreground">{channel ?? 'All channels'}</span>
+        left out, so totals here are lower than the total for all single donations. Reset filters returns to this view.
       </p>
       <ul className="mt-300 flex flex-wrap gap-200">
         {fundFilters.map((fund) => (
@@ -86,9 +83,17 @@ function FundFilterNote({ channel }: { channel: string | null }) {
           </li>
         ))}
       </ul>
-    </section>
+    </div>
   );
 }
+
+interface PageFilters {
+  grain: Grain;
+  custom: DateRange | null;
+  channel: string | null;
+}
+
+const defaultFilters: PageFilters = { grain: 'month', custom: null, channel: null };
 
 /** Single donations dashboard: revenue over time with view-by buttons and a date slicer. */
 export function SingleDonationsDashboard() {
@@ -106,10 +111,17 @@ export function SingleDonationsDashboard() {
 }
 
 function Dashboard({ bounds }: { bounds: SingleBounds }) {
-  const [grain, setGrain] = useState<Grain>('month');
-  const [custom, setCustom] = useState<DateRange | null>(null);
+  const [filters, setFilters, resetFilters] = useSessionState<PageFilters>('rbd.single-donations.filters', defaultFilters);
+  const { grain, custom, channel } = filters;
+  const setGrain = (g: Grain) => setFilters((f) => ({ ...f, grain: g }));
+  const setCustom = (r: DateRange | null) => setFilters((f) => ({ ...f, custom: r }));
+  const setChannel = (c: string | null) => setFilters((f) => ({ ...f, channel: c }));
   const [selected, setSelected] = useState<string | null>(null);
-  const [channel, setChannel] = useState<string | null>(null);
+  const isDefault = grain === defaultFilters.grain && custom === null && channel === null;
+  const reset = () => {
+    resetFilters();
+    setSelected(null);
+  };
 
   const range = custom ?? defaultRange(grain, bounds.today);
   // KPI cards show year to date unless the user picks their own dates.
@@ -151,21 +163,47 @@ function Dashboard({ bounds }: { bounds: SingleBounds }) {
 
   return (
     <div onKeyDown={onKeyDown} className="mt-500 space-y-500">
-      <FilterBar
-        grains={grains}
-        grain={grain}
-        onGrainChange={setGrain}
-        range={range}
-        idPrefix="single"
-        dates={{ isCustom: custom !== null, onRangeChange: setCustom, min: bounds.first, max: bounds.today }}
-      >
-        <div className="flex flex-col gap-300">
-          <span className="text-300 leading-300 font-medium text-muted-foreground">
-            Showing <strong className="font-bold text-foreground">{formatRange(range)}</strong> by {grainName}
-          </span>
-          <ChannelSelect value={channel} onChange={setChannel} />
-        </div>
-      </FilterBar>
+      <div className="space-y-300">
+        <FilterBar
+          grains={grains}
+          grain={grain}
+          onGrainChange={setGrain}
+          range={range}
+          idPrefix="single"
+          dates={{ isCustom: custom !== null, onRangeChange: setCustom, min: bounds.first, max: bounds.today }}
+        >
+          <div role="toolbar" aria-label="Page filters" className="flex items-center gap-200 lg:ml-auto">
+            <PagePopover label="Filter this page" icon={SlidersHorizontal} badge={channel ? 1 : 0}>
+              <h3 className="font-heading text-300 leading-300 font-semibold tracking-wide uppercase">Filters</h3>
+              <div className="mt-300">
+                <ChannelSelect value={channel} onChange={setChannel} />
+              </div>
+            </PagePopover>
+            <button
+              type="button"
+              aria-label="Reset filters to the default view"
+              title="Reset filters to the default view"
+              onClick={reset}
+              disabled={isDefault && !selected}
+              className={iconButtonClass}
+            >
+              <RotateCcw aria-hidden className="icon-size-300" />
+            </button>
+            <PagePopover label="About the default filters" icon={Info} widthClass="w-96">
+              <DefaultFilterInfo />
+            </PagePopover>
+          </div>
+        </FilterBar>
+        <p className="text-300 leading-300 font-medium text-muted-foreground">
+          Showing <strong className="font-bold text-foreground">{formatRange(range)}</strong> by {grainName}
+          {channel && (
+            <>
+              {' '}
+              · deal channel <strong className="font-bold text-foreground">{channel}</strong>
+            </>
+          )}
+        </p>
+      </div>
 
       {selectedPoint && (
         <div className="flex min-h-7 flex-wrap items-center gap-200 text-300 leading-300 font-medium text-muted-foreground">
@@ -316,7 +354,6 @@ function Dashboard({ bounds }: { bounds: SingleBounds }) {
               height={240}
             />
           </DashboardCard>
-          <FundFilterNote channel={channel} />
         </>
       )}
     </div>
