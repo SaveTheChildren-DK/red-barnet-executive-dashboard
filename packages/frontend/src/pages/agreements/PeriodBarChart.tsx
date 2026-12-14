@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 
 import { Bracket } from '../DonorsBarChart';
 import { formatPercent, formatShort } from '../format';
-import { labelEvery, niceTicks, useWidth } from './chart-utils';
+import { groupEnd, labelEvery, niceTicks, useWidth } from './chart-utils';
 import type { Period } from './periods';
 import { ChartTooltip, type TooltipRow } from './ui';
 
@@ -230,9 +230,9 @@ export function PeriodBarChart({
                 )}
                 {p.sub && (i === 0 || periods[i - 1].sub !== p.sub) && (
                   <text
-                    x={i === 0 ? cx(i) - Math.min(barWidth / 2, 8) : cx(i)}
+                    x={(cx(i) + cx(groupEnd(periods, i))) / 2}
                     y={baseline + 33}
-                    textAnchor={i === 0 ? 'start' : 'middle'}
+                    textAnchor="middle"
                     className="pointer-events-none fill-muted-foreground"
                     fontSize={11}
                     fontWeight={600}

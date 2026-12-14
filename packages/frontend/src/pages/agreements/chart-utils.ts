@@ -1,5 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 
+/** Index of the last period in the run of periods sharing the second axis label (e.g. the year) that starts at `start`. */
+export function groupEnd(periods: readonly { sub: string }[], start: number): number {
+  let end = start;
+  while (end + 1 < periods.length && periods[end + 1].sub === periods[start].sub) end++;
+  return end;
+}
+
 /** Tracks the width of a container so SVG charts can fill it. */
 export function useWidth() {
   const ref = useRef<HTMLDivElement>(null);
