@@ -90,7 +90,7 @@ interface BracketProps {
 }
 
 /** Think-cell style difference bracket: a line across two bars with a pill in the middle. */
-function Bracket({ label, delta, x1, x2, y, drop1, drop2, pill = 'center' }: BracketProps) {
+export function Bracket({ label, delta, x1, x2, y, drop1, drop2, pill = 'center' }: BracketProps) {
   const text = delta.text;
   const pillWidth = text.length * 6.8 + 18;
   const mid = pill === 'end' ? x2 - pillWidth / 2 + 20 : (x1 + x2) / 2;

@@ -1,5 +1,7 @@
 import { useState } from 'react';
 
+import { cn } from '@/lib/utils';
+
 import { formatKroner, formatKronerPrecise, formatPercent } from '../format';
 import { MeasureInfo } from '../MeasureInfo';
 import { formatRange } from './periods';
@@ -27,6 +29,9 @@ export function OverviewTab(props: TabProps) {
   const { trend, totals, selected, onSelect, kpiRange } = props;
   const [focused, setFocused] = useState<string | null>(null);
   const [totalView, setTotalView] = useState<TotalView>('total');
+  const [comparing, setComparing] = useState(false);
+  const compareLabel = totalView === 'split' ? null : props.grain === 'month' ? 'MoM' : props.grain === 'year' ? 'YoY' : null;
+  const activeCompare = comparing ? compareLabel : null;
   const kpi = kpiContext(props, formatRange(kpiRange));
   const m = kpi.current;
   const points = trend.data ?? [];
@@ -90,6 +95,21 @@ export function OverviewTab(props: TabProps) {
                 ]}
               />
             )}
+            {compareLabel && (
+              <button
+                type="button"
+                aria-pressed={comparing}
+                onClick={() => setComparing((on) => !on)}
+                className={cn(
+                  'rounded-lg border px-300 py-100 text-300 leading-300 font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+                  comparing
+                    ? 'border-foreground bg-card text-foreground'
+                    : 'border-border text-muted-foreground hover:text-foreground'
+                )}
+              >
+                {compareLabel}
+              </button>
+            )}
             <Segmented label="Revenue view" options={totalViewOptions} value={totalView} onChange={setTotalView} />
           </div>
         }
@@ -118,56 +138,7 @@ export function OverviewTab(props: TabProps) {
           onSelect={onSelect}
           formatValue={formatKronerPrecise}
           height={340}
-        />
-      </DashboardCard>
-
-      <DashboardCard
-        id="origin-chart"
-        title="Agreement revenue by donor origin"
-        subtitle="Base and new donors per period. Click a bar to filter the page; click a legend item to focus it."
-        info={<MeasureInfo measures={[baseMeasure, newMeasure]} />}
-        actions={
-          <Legend
-            focused={focused}
-            onFocus={setFocused}
-            items={[
-              { key: 'new', label: 'New donors', swatch: 'bg-chart-emphasis' },
-              { key: 'base', label: 'Base', swatch: 'bg-chart-base' },
-            ]}
-          />
-        }
-        loading={!trend.data && !trend.error}
-        refreshing={trend.isLoading && !!trend.data}
-        error={trend.error}
-        minHeight={340}
-      >
-        <PeriodBarChart
-          label="Agreement revenue per period, split into base and new donors."
-          periods={periods}
-          series={[
-            {
-              key: 'base',
-              label: 'Base',
-              fill: 'fill-chart-base',
-              swatch: 'bg-chart-base',
-              values: points.map((p) => p.base),
-            },
-            {
-              key: 'new',
-              label: 'New donors',
-              fill: 'fill-chart-emphasis',
-              swatch: 'bg-chart-emphasis',
-              values: points.map((p) => p.newRevenue),
-            },
-          ]}
-          focusedSeries={focused}
-          selected={selected}
-          onSelect={onSelect}
-          formatValue={formatKronerPrecise}
-          tooltipRows={(i) => [
-            { label: 'Share from new', value: formatPercent(share(points[i].newRevenue, points[i].revenue)) },
-          ]}
-          height={340}
+          compareLabel={activeCompare}
         />
       </DashboardCard>
 

@@ -2,7 +2,8 @@ import { useState, type KeyboardEvent } from 'react';
 
 import { cn } from '@/lib/utils';
 
-import { formatShort } from '../format';
+import { Bracket } from '../DonorsBarChart';
+import { formatPercent, formatShort } from '../format';
 import { labelEvery, niceTicks, useWidth } from './chart-utils';
 import type { Period } from './periods';
 import { ChartTooltip, type TooltipRow } from './ui';
@@ -33,12 +34,22 @@ interface PeriodBarChartProps {
   /** Extra tooltip lines for a period. */
   tooltipRows?: (index: number) => TooltipRow[];
   height?: number;
+  /** Turns on comparison mode: click a period to compare it with the one before. Bar clicks no longer filter the page. */
+  compareLabel?: 'MoM' | 'YoY' | null;
 }
 
 const marginLeft = 56;
 const marginRight = 8;
-const marginTop = 24;
 const marginBottom = 44;
+const bracketY = 24;
+const pillHeight = 26;
+
+function formatChange(current: number, previous: number, format: (v: number) => string) {
+  const diff = current - previous;
+  const pct = previous === 0 ? 0 : (Math.abs(diff) / previous) * 100;
+  const sign = diff > 0 ? '+' : diff < 0 ? '−' : '';
+  return { positive: diff >= 0, text: `${sign}${format(Math.abs(diff))} (${sign}${formatPercent(pct)})` };
+}
 
 /** Bars per period. Click a bar to cross-filter the page; hover for details. Numbers use Inter. */
 export function PeriodBarChart({
@@ -53,11 +64,17 @@ export function PeriodBarChart({
   formatValue,
   tooltipRows,
   height = 320,
+  compareLabel = null,
 }: PeriodBarChartProps) {
   const { ref, width } = useWidth();
   const [hover, setHover] = useState<number | null>(null);
+  const [compareKey, setCompareKey] = useState<string | null>(null);
+  const marginTop = compareLabel ? 72 : 24;
 
   const count = periods.length;
+  const compareIndex = compareLabel ? periods.findIndex((p) => p.key === compareKey) : -1;
+  const comparing = compareIndex >= 1;
+  const picking = compareLabel !== null && !comparing;
   const totals = periods.map((_, i) => series.reduce((sum, s) => sum + Math.max(s.values[i] ?? 0, 0), 0));
   const ticks = niceTicks(Math.max(...totals, 1));
   const top = ticks[ticks.length - 1];
@@ -72,7 +89,15 @@ export function PeriodBarChart({
   const hasPartial = periods.some((p) => p.partial);
   const interactive = count <= 120;
 
-  const select = (i: number) => onSelect(periods[i].key === selected ? null : periods[i].key);
+  const select = (i: number) => {
+    if (compareLabel) {
+      if (i >= 1) setCompareKey(periods[i].key === compareKey ? null : periods[i].key);
+      return;
+    }
+    onSelect(periods[i].key === selected ? null : periods[i].key);
+  };
+  const inPair = (i: number) => comparing && (i === compareIndex || i === compareIndex - 1);
+  const labelTop = (i: number) => y(totals[i]) - 22;
   const onKey = (e: KeyboardEvent, i: number) => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
@@ -118,7 +143,7 @@ export function PeriodBarChart({
           ))}
 
           {periods.map((p, i) => {
-            const dimmed = selected !== null && p.key !== selected;
+            const dimmed = compareLabel ? comparing && !inPair(i) : selected !== null && p.key !== selected;
             const crossValue = highlight?.get(p.key);
             const labelValue = highlight ? (crossValue ?? 0) : totals[i];
             let stackTop = baseline;
@@ -218,6 +243,43 @@ export function PeriodBarChart({
               </g>
             );
           })}
+          {comparing && (
+            <Bracket
+              label={compareLabel ?? ''}
+              pill="end"
+              delta={formatChange(totals[compareIndex], totals[compareIndex - 1], formatShort)}
+              x1={cx(compareIndex - 1)}
+              x2={cx(compareIndex)}
+              y={bracketY}
+              drop1={labelTop(compareIndex - 1)}
+              drop2={labelTop(compareIndex)}
+            />
+          )}
+          {picking && (
+            <g role="status" aria-label="Select a period to compare" className="pointer-events-none">
+              <rect
+                x={width / 2 - 110}
+                y={bracketY - pillHeight / 2}
+                width={220}
+                height={pillHeight}
+                rx={pillHeight / 2}
+                className="fill-rb-plum/10 stroke-rb-plum"
+                strokeWidth={1}
+                strokeDasharray="4 3"
+              />
+              <text
+                x={width / 2}
+                y={bracketY}
+                textAnchor="middle"
+                dominantBaseline="central"
+                className="fill-rb-plum"
+                fontSize={12}
+                fontWeight={600}
+              >
+                {compareLabel === 'YoY' ? 'Select a year to compare' : 'Select a month to compare'}
+              </text>
+            </g>
+          )}
         </svg>
       )}
       {hovered && hover !== null && (
@@ -229,7 +291,13 @@ export function PeriodBarChart({
           note={
             [
               hovered.partial ? 'Incomplete period: the date range cuts it short.' : '',
-              hovered.key === selected ? 'Click again to clear the selection.' : 'Click to filter the page to this period.',
+              hovered.key === selected && !compareLabel
+                ? 'Click again to clear the selection.'
+                : compareLabel
+                  ? hover >= 1
+                    ? `Click to compare with the previous ${compareLabel === 'YoY' ? 'year' : 'month'}.`
+                    : ''
+                  : 'Click to filter the page to this period.',
             ]
               .filter(Boolean)
               .join(' ')
