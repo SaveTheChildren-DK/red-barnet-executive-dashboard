@@ -36,6 +36,8 @@ interface PeriodBarChartProps {
   height?: number;
   /** Turns on comparison mode: click a period to compare it with the one before. Bar clicks no longer filter the page. */
   compareLabel?: 'MoM' | 'YoY' | null;
+  /** Keeps room above the bars for the comparison bracket, so the Y axis doesn't move when comparing. */
+  reserveCompareSpace?: boolean;
 }
 
 const marginLeft = 56;
@@ -65,11 +67,12 @@ export function PeriodBarChart({
   tooltipRows,
   height = 320,
   compareLabel = null,
+  reserveCompareSpace = false,
 }: PeriodBarChartProps) {
   const { ref, width } = useWidth();
   const [hover, setHover] = useState<number | null>(null);
   const [compareKey, setCompareKey] = useState<string | null>(null);
-  const marginTop = compareLabel ? 72 : 24;
+  const marginTop = compareLabel || reserveCompareSpace ? 72 : 24;
 
   const count = periods.length;
   const compareIndex = compareLabel ? periods.findIndex((p) => p.key === compareKey) : -1;

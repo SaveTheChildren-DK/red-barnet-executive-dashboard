@@ -96,19 +96,19 @@ export function OverviewTab(props: TabProps) {
               />
             )}
             {compareLabel && (
-              <button
-                type="button"
-                aria-pressed={comparing}
-                onClick={() => setComparing((on) => !on)}
-                className={cn(
-                  'rounded-lg border px-300 py-100 text-300 leading-300 font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
-                  comparing
-                    ? 'border-foreground bg-card text-foreground'
-                    : 'border-border text-muted-foreground hover:text-foreground'
-                )}
-              >
-                {compareLabel}
-              </button>
+              <div role="group" aria-label="Comparison" className="inline-flex rounded-lg border border-border bg-muted p-100">
+                <button
+                  type="button"
+                  aria-pressed={comparing}
+                  onClick={() => setComparing((on) => !on)}
+                  className={cn(
+                    'rounded-md px-300 py-100 text-300 leading-300 font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+                    comparing ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
+                  )}
+                >
+                  {compareLabel}
+                </button>
+              </div>
             )}
             <Segmented label="Revenue view" options={totalViewOptions} value={totalView} onChange={setTotalView} />
           </div>
@@ -139,6 +139,7 @@ export function OverviewTab(props: TabProps) {
           formatValue={formatKronerPrecise}
           height={340}
           compareLabel={activeCompare}
+          reserveCompareSpace={compareLabel !== null}
         />
       </DashboardCard>
 
