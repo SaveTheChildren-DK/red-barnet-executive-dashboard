@@ -6,7 +6,7 @@ import { formatRange } from './periods';
 import { PeriodBarChart } from './PeriodBarChart';
 import { PeriodLineChart } from './PeriodLineChart';
 import { kpiContext, type TabProps } from './shared';
-import { DashboardCard, DeltaBadge, KpiCard, Legend } from './ui';
+import { DashboardCard, DeltaBadge, KpiCard, Legend, Segmented } from './ui';
 
 const share = (part: number, whole: number) => (whole ? (part / whole) * 100 : 0);
 
@@ -14,10 +14,19 @@ const revenueMeasure = 'Revenue (Agreement Donations)';
 const baseMeasure = 'Revenue Base (Agreement Donations)';
 const newMeasure = 'Revenue New RG (Agreement Donations)';
 
+type TotalView = 'total' | 'base' | 'new' | 'split';
+const totalViewOptions: { value: TotalView; label: string }[] = [
+  { value: 'total', label: 'Default' },
+  { value: 'base', label: 'Base' },
+  { value: 'new', label: 'New' },
+  { value: 'split', label: 'Base + new' },
+];
+
 /** Agreement revenue split into the existing base and new regular donors. */
 export function OverviewTab(props: TabProps) {
   const { trend, totals, selected, onSelect, kpiRange } = props;
   const [focused, setFocused] = useState<string | null>(null);
+  const [totalView, setTotalView] = useState<TotalView>('total');
   const kpi = kpiContext(props, formatRange(kpiRange));
   const m = kpi.current;
   const points = trend.data ?? [];
@@ -68,24 +77,28 @@ export function OverviewTab(props: TabProps) {
         id="total-chart"
         title="Agreement revenue"
         subtitle="Total agreement revenue per period. Click a bar to filter the page."
-        info={<MeasureInfo measures={[revenueMeasure]} />}
+        info={<MeasureInfo measures={totalView === 'total' ? [revenueMeasure] : [revenueMeasure, baseMeasure, newMeasure]} />}
+        actions={<Segmented label="Revenue view" options={totalViewOptions} value={totalView} onChange={setTotalView} />}
         loading={!trend.data && !trend.error}
         refreshing={trend.isLoading && !!trend.data}
         error={trend.error}
         minHeight={340}
       >
         <PeriodBarChart
-          label="Total agreement revenue per period."
+          label="Agreement revenue per period."
           periods={periods}
-          series={[
-            {
-              key: 'total',
-              label: 'Agreement revenue',
-              fill: 'fill-chart-base',
-              swatch: 'bg-chart-base',
-              values: points.map((p) => p.revenue),
-            },
-          ]}
+          series={
+            totalView === 'total'
+              ? [{ key: 'total', label: 'Agreement revenue', fill: 'fill-chart-base', swatch: 'bg-chart-base', values: points.map((p) => p.revenue) }]
+              : totalView === 'base'
+                ? [{ key: 'base', label: 'Base', fill: 'fill-chart-base', swatch: 'bg-chart-base', values: points.map((p) => p.base) }]
+                : totalView === 'new'
+                  ? [{ key: 'new', label: 'New donors', fill: 'fill-chart-emphasis', swatch: 'bg-chart-emphasis', values: points.map((p) => p.newRevenue) }]
+                  : [
+                      { key: 'base', label: 'Base', fill: 'fill-chart-base', swatch: 'bg-chart-base', values: points.map((p) => p.base) },
+                      { key: 'new', label: 'New donors', fill: 'fill-chart-emphasis', swatch: 'bg-chart-emphasis', values: points.map((p) => p.newRevenue) },
+                    ]
+          }
           selected={selected}
           onSelect={onSelect}
           formatValue={formatKronerPrecise}
