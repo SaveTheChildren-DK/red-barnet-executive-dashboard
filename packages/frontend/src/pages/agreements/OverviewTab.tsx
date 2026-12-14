@@ -65,6 +65,35 @@ export function OverviewTab(props: TabProps) {
       )}
 
       <DashboardCard
+        id="total-chart"
+        title="Agreement revenue"
+        subtitle="Total agreement revenue per period. Click a bar to filter the page."
+        info={<MeasureInfo measures={[revenueMeasure]} />}
+        loading={!trend.data && !trend.error}
+        refreshing={trend.isLoading && !!trend.data}
+        error={trend.error}
+        minHeight={340}
+      >
+        <PeriodBarChart
+          label="Total agreement revenue per period."
+          periods={periods}
+          series={[
+            {
+              key: 'total',
+              label: 'Agreement revenue',
+              fill: 'fill-chart-base',
+              swatch: 'bg-chart-base',
+              values: points.map((p) => p.revenue),
+            },
+          ]}
+          selected={selected}
+          onSelect={onSelect}
+          formatValue={formatKronerPrecise}
+          height={340}
+        />
+      </DashboardCard>
+
+      <DashboardCard
         id="origin-chart"
         title="Agreement revenue by donor origin"
         subtitle="Base and new donors per period. Click a bar to filter the page; click a legend item to focus it."
