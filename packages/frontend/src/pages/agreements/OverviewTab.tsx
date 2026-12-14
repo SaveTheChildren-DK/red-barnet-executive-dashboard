@@ -78,7 +78,21 @@ export function OverviewTab(props: TabProps) {
         title="Agreement revenue"
         subtitle="Total agreement revenue per period. Click a bar to filter the page."
         info={<MeasureInfo measures={totalView === 'total' ? [revenueMeasure] : [revenueMeasure, baseMeasure, newMeasure]} />}
-        actions={<Segmented label="Revenue view" options={totalViewOptions} value={totalView} onChange={setTotalView} />}
+        actions={
+          <div className="flex flex-wrap items-center justify-end gap-300">
+            {totalView === 'split' && (
+              <Legend
+                focused={focused}
+                onFocus={setFocused}
+                items={[
+                  { key: 'new', label: 'New donors', swatch: 'bg-chart-emphasis' },
+                  { key: 'base', label: 'Base', swatch: 'bg-chart-base' },
+                ]}
+              />
+            )}
+            <Segmented label="Revenue view" options={totalViewOptions} value={totalView} onChange={setTotalView} />
+          </div>
+        }
         loading={!trend.data && !trend.error}
         refreshing={trend.isLoading && !!trend.data}
         error={trend.error}
@@ -99,6 +113,7 @@ export function OverviewTab(props: TabProps) {
                       { key: 'new', label: 'New donors', fill: 'fill-chart-emphasis', swatch: 'bg-chart-emphasis', values: points.map((p) => p.newRevenue) },
                     ]
           }
+          focusedSeries={totalView === 'split' ? focused : null}
           selected={selected}
           onSelect={onSelect}
           formatValue={formatKronerPrecise}
