@@ -50,7 +50,7 @@ Brand colours, logos and headline/body fonts live in `BRAND_GUIDELINES.md`. Char
 
 ## Page filters
 
-Below the page title, every dashboard page lays out: subsection tabs (if any), the filter row (view by, dates, then the Filter, Reset filters and Default view info icon buttons on the right), the "Showing … by …" line, and the visuals. See "Page filters and default view" in `DATA_VISUALISATION_GUIDELINES.md` and use `pages/FilterActions.tsx` and `hooks/use-session-state.ts` for new pages.
+Below the page title, every dashboard page lays out: subsection tabs (if any), the filter row (view by, dates, then the Filter, Reset filters and Default view info icon buttons on the right), the "Showing … by …" line, and the visuals. See "Page filters and default view" in `DATA_VISUALISATION_GUIDELINES.md` and use `pages/FilterActions.tsx` and `hooks/use-session-state.ts` for new pages. Filters in the menu are always multi-select (`pages/MultiSelectFilter.tsx`).
 
 ## Fonts for the shell
 

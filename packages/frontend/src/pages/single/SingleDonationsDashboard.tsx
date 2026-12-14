@@ -2,10 +2,10 @@ import { useMemo, useState, type KeyboardEvent } from 'react';
 
 import { useSessionState } from '@/hooks/use-session-state';
 import type { DateRange, Grain } from '@/queries';
-import { cn } from '@/lib/utils';
 
-import { FilterBar, inputClass } from '../agreements/FilterBar';
+import { FilterBar } from '../agreements/FilterBar';
 import { FilterActions } from '../FilterActions';
+import { MultiSelectFilter } from '../MultiSelectFilter';
 import { PeriodBarChart } from '../agreements/PeriodBarChart';
 import { PeriodLineChart } from '../agreements/PeriodLineChart';
 import { defaultRange, estimatePeriods, formatRange, grainLabels, maxPeriods, ytdRange } from '../agreements/periods';
@@ -20,37 +20,19 @@ const grains: readonly Grain[] = ['year', 'month', 'week', 'day'];
 const revenue = ['Revenue (Single Donations)'];
 const revenueInfo = <MeasureInfo measures={revenue} />;
 
-const allChannels = '__all__';
-
-/** Dropdown that limits the page to one deal channel. */
-function ChannelSelect({ value, onChange }: { value: string | null; onChange: (channel: string | null) => void }) {
+/** Checklist that limits the page to the ticked deal channels; none ticked means all channels. */
+function ChannelSelect({ value, onChange }: { value: readonly string[]; onChange: (channels: string[]) => void }) {
   const channels = useSingleChannels();
-  const options = channels.data ?? (value ? [value] : []);
+  const options = channels.data ?? value;
   return (
-    <div className="flex flex-col gap-200">
-      <label htmlFor="single-channel" className="text-300 leading-300 font-bold text-muted-foreground">
-        Deal channel
-      </label>
-      <select
-        id="single-channel"
-        value={value ?? allChannels}
-        onChange={(e) => onChange(e.target.value === allChannels ? null : e.target.value)}
-        disabled={!channels.data && !channels.error}
-        className={cn(inputClass, 'w-full pr-200')}
-      >
-        <option value={allChannels}>All channels</option>
-        {options.map((channel) => (
-          <option key={channel} value={channel}>
-            {channel}
-          </option>
-        ))}
-      </select>
-      {channels.error && (
-        <span role="alert" className="text-200 leading-200 font-bold text-primary">
-          Could not load the channels.
-        </span>
-      )}
-    </div>
+    <MultiSelectFilter
+      label="Deal channel"
+      options={options}
+      value={value}
+      onChange={onChange}
+      disabled={!channels.data && !channels.error}
+      error={channels.error ? 'Could not load the channels.' : undefined}
+    />
   );
 }
 
@@ -86,10 +68,10 @@ function DefaultFilterInfo() {
 interface PageFilters {
   grain: Grain;
   custom: DateRange | null;
-  channel: string | null;
+  channels: string[];
 }
 
-const defaultFilters: PageFilters = { grain: 'month', custom: null, channel: null };
+const defaultFilters: PageFilters = { grain: 'month', custom: null, channels: [] };
 
 /** Single donations dashboard: revenue over time with view-by buttons and a date slicer. */
 export function SingleDonationsDashboard() {
@@ -107,13 +89,13 @@ export function SingleDonationsDashboard() {
 }
 
 function Dashboard({ bounds }: { bounds: SingleBounds }) {
-  const [filters, setFilters, resetFilters] = useSessionState<PageFilters>('rbd.single-donations.filters', defaultFilters);
-  const { grain, custom, channel } = filters;
+  const [filters, setFilters, resetFilters] =   useSessionState<PageFilters>('rbd.single-donations.filters.v2', defaultFilters);
+    const { grain, custom, channels } = filters;
   const setGrain = (g: Grain) => setFilters((f) => ({ ...f, grain: g }));
   const setCustom = (r: DateRange | null) => setFilters((f) => ({ ...f, custom: r }));
-  const setChannel = (c: string | null) => setFilters((f) => ({ ...f, channel: c }));
+  const setChannels = (c: string[]) => setFilters((f) => ({ ...f, channels: c }));
   const [selected, setSelected] = useState<string | null>(null);
-  const isDefault = grain === defaultFilters.grain && custom === null && channel === null;
+  const isDefault = grain === defaultFilters.grain && custom === null && channels.length === 0;
   const reset = () => {
     resetFilters();
     setSelected(null);
@@ -122,7 +104,7 @@ function Dashboard({ bounds }: { bounds: SingleBounds }) {
   const range = custom ?? defaultRange(grain, bounds.today);
   // KPI cards show year to date unless the user picks their own dates.
   const kpiRange = custom ?? ytdRange(bounds.today);
-  const filterKey = `${grain}|${range.from}|${range.to}|${channel}`;
+  const filterKey = `${grain}|${range.from}|${range.to}|${channels.join('\u0000')}`;
   const [lastFilterKey, setLastFilterKey] = useState(filterKey);
   if (filterKey !== lastFilterKey) {
     setLastFilterKey(filterKey);
@@ -130,8 +112,8 @@ function Dashboard({ bounds }: { bounds: SingleBounds }) {
   }
 
   const tooMany = estimatePeriods(grain, range) > maxPeriods;
-  const trend = useSingleTrend(grain, range, !tooMany, channel);
-  const totals = useSingleTotals(kpiRange, channel);
+  const trend = useSingleTrend(grain, range, !tooMany, channels);
+  const totals = useSingleTotals(kpiRange, channels);
 
   const points = useMemo(() => trend.data ?? [], [trend.data]);
   const periods = points.map((p) => p.period);
@@ -169,8 +151,8 @@ function Dashboard({ bounds }: { bounds: SingleBounds }) {
           dates={{ isCustom: custom !== null, onRangeChange: setCustom, min: bounds.first, max: bounds.today }}
         >
           <FilterActions
-            filters={<ChannelSelect value={channel} onChange={setChannel} />}
-            activeCount={channel ? 1 : 0}
+            filters={<ChannelSelect value={channels} onChange={setChannels} />}
+            activeCount={channels.length ? 1 : 0}
             canReset={!isDefault || selected !== null}
             onReset={reset}
             defaultInfo={<DefaultFilterInfo />}
@@ -178,10 +160,11 @@ function Dashboard({ bounds }: { bounds: SingleBounds }) {
         </FilterBar>
         <p className="text-300 leading-300 font-medium text-muted-foreground">
           Showing <strong className="font-bold text-foreground">{formatRange(range)}</strong> by {grainName}
-          {channel && (
+          {channels.length > 0 && (
             <>
               {' '}
-              · deal channel <strong className="font-bold text-foreground">{channel}</strong>
+              · deal {channels.length === 1 ? 'channel' : 'channels'}{' '}
+              <strong className="font-bold text-foreground">{channels.join(', ')}</strong>
             </>
           )}
         </p>

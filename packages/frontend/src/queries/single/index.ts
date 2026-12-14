@@ -5,9 +5,11 @@ import trendQuery from './trend.dax?raw';
 import { grainColumn, withRange, type DateRange, type Grain } from '../agreements';
 import { fundraisingConnection } from '../connection';
 
-/** DAX condition on 'Deal Channel' for the page's channel filter; null means all channels. */
-function channelCondition(channel: string | null): string {
-  return channel === null ? 'TRUE()' : `'Deal Channel'[Deal Channel] = "${channel.replaceAll('"', '""')}"`;
+/** DAX condition on 'Deal Channel' for the page's channel filter; an empty list means all channels. */
+function channelCondition(channels: readonly string[]): string {
+  if (channels.length === 0) return 'TRUE()';
+  const values = channels.map((c) => `"${c.replaceAll('"', '""')}"`).join(', ');
+  return `'Deal Channel'[Deal Channel] IN {${values}}`;
 }
 
 /** Deal channels that have single-donation revenue. Column: Deal Channel. */
@@ -21,19 +23,19 @@ export function singleBounds() {
 }
 
 /** Single-donation revenue per period. Columns: grain key, Start, End, Revenue. */
-export function singleTrend(grain: Grain, range: DateRange, channel: string | null = null) {
+export function singleTrend(grain: Grain, range: DateRange, channels: readonly string[] = []) {
   return {
     connection: fundraisingConnection,
     query: withRange(trendQuery, range)
       .replaceAll('{{GRAIN}}', grainColumn[grain])
-      .replaceAll('{{CHANNEL}}', channelCondition(channel)),
+      .replaceAll('{{CHANNEL}}', channelCondition(channels)),
   };
 }
 
 /** Single-donation revenue for the whole range ("Current") and one year earlier ("Previous"). */
-export function singleTotals(range: DateRange, channel: string | null = null) {
+export function singleTotals(range: DateRange, channels: readonly string[] = []) {
   return {
     connection: fundraisingConnection,
-    query: withRange(totalsQuery, range).replaceAll('{{CHANNEL}}', channelCondition(channel)),
+    query: withRange(totalsQuery, range).replaceAll('{{CHANNEL}}', channelCondition(channels)),
   };
 }

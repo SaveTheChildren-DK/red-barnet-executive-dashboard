@@ -26,8 +26,8 @@ export function useSingleChannels() {
   return useRows(singleChannels(), (rows) => rows.map((r) => String(r['Deal Channel'] ?? '')).filter(Boolean));
 }
 
-export function useSingleTrend(grain: Grain, range: DateRange, enabled = true, channel: string | null = null) {
-  const query = enabled ? singleTrend(grain, range, channel) : { connection: '', query: '' };
+export function useSingleTrend(grain: Grain, range: DateRange, enabled = true, channels: readonly string[] = []) {
+  const query = enabled ? singleTrend(grain, range, channels) : { connection: '', query: '' };
   const result = useRows(query, (rows) => rows);
   return useMemo(() => {
     if (!enabled) return { ...result, data: undefined, isLoading: false, error: undefined };
@@ -39,8 +39,8 @@ export function useSingleTrend(grain: Grain, range: DateRange, enabled = true, c
   }, [result, grain, enabled]);
 }
 
-export function useSingleTotals(range: DateRange, channel: string | null = null) {
-  return useRows(singleTotals(range, channel), (rows) => ({
+export function useSingleTotals(range: DateRange, channels: readonly string[] = []) {
+  return useRows(singleTotals(range, channels), (rows) => ({
     current: num(rows.find((r) => r.Period === 'Current')?.Revenue),
     previous: num(rows.find((r) => r.Period === 'Previous')?.Revenue),
   }));
