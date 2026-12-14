@@ -27,6 +27,7 @@ function ChannelSelect({ value, onChange }: { value: readonly string[]; onChange
   return (
     <MultiSelectFilter
       label="Deal channel"
+      allLabel="All channels"
       options={options}
       value={value}
       onChange={onChange}

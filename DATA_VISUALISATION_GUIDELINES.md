@@ -43,7 +43,7 @@ Every dashboard page follows the same filter pattern, built with `FilterActions`
 
 - **Layout, top to bottom:** subsection tabs (when the page has them, for example Overview / Upgrades / Distribution), then the filter row, then the "Showing … by …" line, then the visuals. The "Showing" line always sits below the filter row, never beside it.
 - **Filter row:** the view-by buttons and date range on the left, and three icon buttons on the right:
-  1. **Filter** opens a menu with the page's extra filters, for example Deal channel. New dimensions are added to this menu. **Every filter allows multiple selections** (a checklist, `MultiSelectFilter`); with nothing ticked the page is not restricted by that filter. A badge counts the active filters.
+  1. **Filter** opens a menu with the page's extra filters, for example Deal channel. New dimensions are added to this menu. **Every filter allows multiple selections** (a dropdown that opens a checklist; `MultiSelectFilter`); with nothing ticked the page is not restricted by that filter. A badge counts the active filters.
   2. **Reset filters** puts the page back to its default view. It is disabled when the page already is in the default view.
   3. **Default view info** opens an explanation of the default view, including built-in filters such as the fund filter on Single donations. This text is not shown on the page itself.
 - **Pages without filters yet** still show the three buttons; the filter menu says there are no extra filters.
