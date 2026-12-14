@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils';
 
 import { type Comparison, ComparisonToggle, DonorsBarChart } from './DonorsBarChart';
 import { DonorsLineChart, type LineSeries } from './DonorsLineChart';
+import { FilterActions } from './FilterActions';
 import { LoadingVisual } from './LoadingVisual';
 import { trendRanges, useRegularDonorsTrend, type TrendRange } from './use-regular-donors-trend';
 
@@ -94,8 +95,28 @@ export function RegularDonorsTrend() {
     range === '13m'
       ? 'Active regular donors at the end of each month over the past year.'
       : 'Active regular donors at the end of each month.';
+  const defaultSeries: readonly LineSeries[] = ['Regular Donors'];
+  const canReset = range !== '13m' || comparison !== null || series.join() !== defaultSeries.join();
+  const reset = () => {
+    setRange('13m');
+    setSeries(defaultSeries);
+    setComparison(null);
+  };
 
   return (
+    <>
+    <div className="mb-400 flex">
+      <FilterActions
+        canReset={canReset}
+        onReset={reset}
+        defaultInfo={
+          <p>
+            All regular donors, with no fund or other filters. The chart starts on the past 13 months with no
+            comparison. Reset filters returns to this view.
+          </p>
+        }
+      />
+    </div>
     <section aria-label="Regular donors development">
       <div className="flex items-start justify-between gap-300">
         <div className="@container min-w-0 flex-1">
@@ -150,5 +171,6 @@ export function RegularDonorsTrend() {
           ))}
       </div>
     </section>
+    </>
   );
 }

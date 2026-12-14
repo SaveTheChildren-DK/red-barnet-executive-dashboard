@@ -1,4 +1,3 @@
-import { Info, RotateCcw, SlidersHorizontal } from 'lucide-react';
 import { useMemo, useState, type KeyboardEvent } from 'react';
 
 import { useSessionState } from '@/hooks/use-session-state';
@@ -6,7 +5,7 @@ import type { DateRange, Grain } from '@/queries';
 import { cn } from '@/lib/utils';
 
 import { FilterBar, inputClass } from '../agreements/FilterBar';
-import { PagePopover, iconButtonClass } from './PagePopover';
+import { FilterActions } from '../FilterActions';
 import { PeriodBarChart } from '../agreements/PeriodBarChart';
 import { PeriodLineChart } from '../agreements/PeriodLineChart';
 import { defaultRange, estimatePeriods, formatRange, grainLabels, maxPeriods, ytdRange } from '../agreements/periods';
@@ -64,11 +63,8 @@ const fundFilters = [
 /** Explains the default filters that every number on the page is limited to. */
 function DefaultFilterInfo() {
   return (
-    <div>
-      <h3 className="font-heading text-300 leading-300 font-semibold tracking-wide uppercase">
-        Default filters on this page
-      </h3>
-      <p className="mt-200 text-300 leading-300 text-muted-foreground">
+    <>
+      <p>
         All numbers and charts on this page only include single donations given to these funds. Gifts to other funds are
         left out, so totals here are lower than the total for all single donations. Reset filters returns to this view.
       </p>
@@ -83,7 +79,7 @@ function DefaultFilterInfo() {
           </li>
         ))}
       </ul>
-    </div>
+    </>
   );
 }
 
@@ -172,27 +168,13 @@ function Dashboard({ bounds }: { bounds: SingleBounds }) {
           idPrefix="single"
           dates={{ isCustom: custom !== null, onRangeChange: setCustom, min: bounds.first, max: bounds.today }}
         >
-          <div role="toolbar" aria-label="Page filters" className="flex items-center gap-200 lg:ml-auto">
-            <PagePopover label="Filter this page" icon={SlidersHorizontal} badge={channel ? 1 : 0}>
-              <h3 className="font-heading text-300 leading-300 font-semibold tracking-wide uppercase">Filters</h3>
-              <div className="mt-300">
-                <ChannelSelect value={channel} onChange={setChannel} />
-              </div>
-            </PagePopover>
-            <button
-              type="button"
-              aria-label="Reset filters to the default view"
-              title="Reset filters to the default view"
-              onClick={reset}
-              disabled={isDefault && !selected}
-              className={iconButtonClass}
-            >
-              <RotateCcw aria-hidden className="icon-size-300" />
-            </button>
-            <PagePopover label="About the default filters" icon={Info} widthClass="w-96">
-              <DefaultFilterInfo />
-            </PagePopover>
-          </div>
+          <FilterActions
+            filters={<ChannelSelect value={channel} onChange={setChannel} />}
+            activeCount={channel ? 1 : 0}
+            canReset={!isDefault || selected !== null}
+            onReset={reset}
+            defaultInfo={<DefaultFilterInfo />}
+          />
         </FilterBar>
         <p className="text-300 leading-300 font-medium text-muted-foreground">
           Showing <strong className="font-bold text-foreground">{formatRange(range)}</strong> by {grainName}

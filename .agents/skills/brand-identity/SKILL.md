@@ -15,3 +15,4 @@ Read `BRAND_GUIDELINES.md` at the repo root before any UI work. Key rules:
 - Logos live in `packages/frontend/public/brand/logos/`; use the full logo only, never alter or split it, pick the variant by background.
 - Use tokens from `packages/frontend/src/brand/brand.css` (`bg-rb-red`, `text-rb-black`, …) instead of hard-coded hex values.
 - Do not link Google Fonts; fonts are bundled via `@fontsource`.
+- Dashboard pages: read `DATA_VISUALISATION_GUIDELINES.md` and `APPDESIGN.md`. Every page uses the filter pattern (subsection tabs, then filter row with Filter / Reset filters / Default view info buttons via `pages/FilterActions.tsx`, then the "Showing … by …" line). Filters are kept per browser tab session (`hooks/use-session-state.ts`) and a new session starts at the default view.

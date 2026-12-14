@@ -37,6 +37,19 @@ The same rules are shown on the **Data visualisation guidelines** page in the Ad
 - **Count up to yesterday.** Today is incomplete, so every visual, KPI card and comparison stops at the last complete day, never the current day.
 - **KPI cards default to year to date:** 1 January this year to yesterday, compared with the same dates the year before (for example 1 Jan – 3 Dec against 1 Jan – 3 Dec last year). If the user picks their own dates, the cards follow those.
 
+## Page filters and default view
+
+Every dashboard page follows the same filter pattern, built with `FilterActions` (`pages/FilterActions.tsx`):
+
+- **Layout, top to bottom:** subsection tabs (when the page has them, for example Overview / Upgrades / Distribution), then the filter row, then the "Showing … by …" line, then the visuals. The "Showing" line always sits below the filter row, never beside it.
+- **Filter row:** the view-by buttons and date range on the left, and three icon buttons on the right:
+  1. **Filter** opens a menu with the page's extra filters, for example Deal channel. New dimensions are added to this menu. A badge counts the active filters.
+  2. **Reset filters** puts the page back to its default view. It is disabled when the page already is in the default view.
+  3. **Default view info** opens an explanation of the default view, including built-in filters such as the fund filter on Single donations. This text is not shown on the page itself.
+- **Pages without filters yet** still show the three buttons; the filter menu says there are no extra filters.
+- **Filters are remembered per browser tab session** (`useSessionState`, kept in `sessionStorage`). Navigating or leaving the dashboard open for hours keeps them; a new tab or session starts at the default view.
+- **New pages** must use this pattern and describe their default view in the info button.
+
 ## Info tips
 
 - **Use the semantic model's description.** An info tip for a KPI or chart built on a measure shows the measure's name and its description from the semantic model, read live, unless the user asks for other wording. The app and Power BI then always explain a number the same way.

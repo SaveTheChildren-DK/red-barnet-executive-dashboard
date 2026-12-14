@@ -2,6 +2,7 @@ import { useSemanticModelQuery } from '@/hooks/use-semantic-model-query';
 import { adHocDonorsMonthly } from '@/queries';
 
 import { formatCompact } from './format';
+import { FilterActions } from './FilterActions';
 import { LoadingVisual } from './LoadingVisual';
 import { MonthlyBarChart, type RevenuePoint } from './MonthlyBarChart';
 
@@ -60,22 +61,29 @@ function RevenueTrend({
   }
 
   return (
-    <section aria-label={title}>
-      <h2 className="font-heading text-500 leading-500 font-semibold tracking-wide uppercase">
-        {title}
-      </h2>
-      <p className="mt-100 text-300 leading-300 font-medium text-muted-foreground">{description}</p>
-
-      <div className="relative mt-500 min-h-[380px]">
-        {!failure && !points && (isLoading || !data) && <LoadingVisual />}
-        {failure && (
-          <p role="alert" className="text-300 font-bold text-primary">
-            Could not load the data: {failure}
-          </p>
-        )}
-        {points && <MonthlyBarChart points={points} label={label} formatLabel={formatLabel} />}
+    <>
+      <div className="mb-400 flex">
+        <FilterActions
+          canReset={false}
+          onReset={() => {}}
+          defaultInfo={<p>All {title.toLowerCase()}, with no fund or other filters. This page has no filters yet.</p>}
+        />
       </div>
-    </section>
+      <section aria-label={title}>
+        <h2 className="font-heading text-500 leading-500 font-semibold tracking-wide uppercase">{title}</h2>
+        <p className="mt-100 text-300 leading-300 font-medium text-muted-foreground">{description}</p>
+
+        <div className="relative mt-500 min-h-[380px]">
+          {!failure && !points && (isLoading || !data) && <LoadingVisual />}
+          {failure && (
+            <p role="alert" className="text-300 font-bold text-primary">
+              Could not load the data: {failure}
+            </p>
+          )}
+          {points && <MonthlyBarChart points={points} label={label} formatLabel={formatLabel} />}
+        </div>
+      </section>
+    </>
   );
 }
 

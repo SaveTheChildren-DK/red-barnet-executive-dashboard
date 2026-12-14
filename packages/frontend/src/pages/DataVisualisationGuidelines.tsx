@@ -47,6 +47,16 @@ const rules = [
     ],
   },
   {
+    title: 'Page filters and default view',
+    items: [
+      'Order on every page: subsection tabs (when present), then the filter row, then the "Showing … by …" line, then the visuals. The "Showing" line always sits below the filter row.',
+      'The right side of the filter row has three icon buttons: Filter (a menu with extra filters such as Deal channel, with a badge for active filters), Reset filters (back to the default view) and Default view info (explains the built-in filters, such as the fund filter).',
+      'Pages without extra filters still show the three buttons.',
+      'Filters are remembered for the browser tab session, so they survive navigation and long idle time. A new session starts at the default view.',
+      'New pages follow this pattern and describe their default view in the info button.',
+    ],
+  },
+  {
     title: 'Info tips',
     items: [
       'An info tip for a measure shows its name and its description from the semantic model, read live, unless the user asks for other wording.',
