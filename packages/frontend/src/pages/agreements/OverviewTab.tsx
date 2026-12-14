@@ -139,7 +139,6 @@ export function OverviewTab(props: TabProps) {
           formatValue={formatKronerPrecise}
           height={340}
           compareLabel={activeCompare}
-          reserveCompareSpace={compareLabel !== null}
         />
       </DashboardCard>
 
